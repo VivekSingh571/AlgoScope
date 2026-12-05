@@ -11,6 +11,7 @@ import {
   Swords,
   Shuffle,
   Terminal,
+  SlidersHorizontal,
 } from 'lucide-react';
 import type {
   AlgorithmType,
@@ -88,7 +89,6 @@ function buildDataset(size: number, preset: DatasetPreset): number[] {
 }
 
 export default function App() {
-  // Read optional URL params so shared links open directly to that algorithm/race
   const params = new URLSearchParams(window.location.search);
   const urlAlgo = params.get('algo') as AlgorithmType | null;
   const urlCompare = params.get('compare') as AlgorithmType | null;
@@ -105,7 +105,10 @@ export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(
     () => (localStorage.getItem('algoscope_theme') as 'dark' | 'light') || 'dark'
   );
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
+  // Open sidebar by default on desktop (>= 1024px), collapsed drawer on mobile/tablet
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
 
@@ -118,13 +121,23 @@ export default function App() {
     urlCompare && ALGORITHM_META[urlCompare] ? urlCompare : 'merge'
   );
 
-  const [arraySize, setArraySize] = useState<number>(28);
-  const [datasetPreset, setDatasetPreset] = useState<DatasetPreset>('random');
-  const [customArray, setCustomArray] = useState<number[]>(() => buildDataset(28, 'random'));
-  const [rawInput, setRawInput] = useState<string>(() => customArray.join(', '));
-  const [targetValue, setTargetValue] = useState<number>(() => customArray[18] ?? 42);
+  // Use slightly more compact default array size on mobile screens
+  const defaultArrayLen =
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 18 : 28;
 
-  const [gridPreset, setGridPreset] = useState<'medium' | 'large' | 'massive'>('large');
+  const [arraySize, setArraySize] = useState<number>(defaultArrayLen);
+  const [datasetPreset, setDatasetPreset] = useState<DatasetPreset>('random');
+  const [customArray, setCustomArray] = useState<number[]>(() =>
+    buildDataset(defaultArrayLen, 'random')
+  );
+  const [rawInput, setRawInput] = useState<string>(() => customArray.join(', '));
+  const [targetValue, setTargetValue] = useState<number>(
+    () => customArray[Math.floor(defaultArrayLen * 0.65)] ?? 42
+  );
+
+  const [gridPreset, setGridPreset] = useState<'medium' | 'large' | 'massive'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 'medium' : 'large'
+  );
   const [mapPreset, setMapPreset] = useState<MapPreset>('random');
   const [wallDensity, setWallDensity] = useState<number>(0.24);
   const [includeWeights, setIncludeWeights] = useState<boolean>(true);
@@ -138,7 +151,6 @@ export default function App() {
     (item) => ALGORITHM_META[item.id].mode === mode && item.id !== algorithm
   );
 
-  // Sync URL query params cleanly without reloading
   useEffect(() => {
     const nextParams = new URLSearchParams();
     nextParams.set('algo', algorithm);
@@ -147,6 +159,12 @@ export default function App() {
     }
     window.history.replaceState({}, '', `${window.location.pathname}?${nextParams.toString()}`);
   }, [algorithm, compareEnabled, compareAlgorithm, isTreeMode]);
+
+  const closeSidebarOnMobile = () => {
+    if (window.innerWidth < 1024) {
+      setSidebarOpen(false);
+    }
+  };
 
   const handleCategorySwitch = (nextCat: Category) => {
     setCategory(nextCat);
@@ -161,7 +179,7 @@ export default function App() {
       setRawInput(bst.join(', '));
       setTargetValue(35);
     } else {
-      const size = nextCat === 'searching' ? 32 : 28;
+      const size = window.innerWidth < 640 ? 18 : nextCat === 'searching' ? 32 : 28;
       const fresh = buildDataset(size, 'random');
       setArraySize(size);
       setCustomArray(fresh);
@@ -181,6 +199,7 @@ export default function App() {
     } else if (!compat.some((c) => c.id === compareAlgorithm) && compat.length > 0) {
       setCompareAlgorithm(compat[0].id);
     }
+    closeSidebarOnMobile();
   };
 
   const regenerateArray = (size = arraySize, preset = datasetPreset) => {
@@ -239,76 +258,82 @@ export default function App() {
 
   const isDark = theme === 'dark';
 
+  const domainTabs: { id: Category; label: string; shortLabel: string; activeClass: string }[] = [
+    {
+      id: 'sorting',
+      label: 'Sorting (10)',
+      shortLabel: 'Sorting',
+      activeClass: 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-sm',
+    },
+    {
+      id: 'searching',
+      label: 'Search & Graphs (10)',
+      shortLabel: 'Search & Graphs',
+      activeClass: 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-sm',
+    },
+    {
+      id: 'trees',
+      label: 'BST Trees (8)',
+      shortLabel: 'BST Trees',
+      activeClass: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-sm',
+    },
+  ];
+
   return (
     <div
-      className={`min-h-screen flex flex-col transition-colors ${
+      className={`min-h-screen flex flex-col transition-colors duration-200 ${
         isDark ? 'bg-dot-dark text-zinc-100' : 'bg-dot-light text-zinc-900'
       }`}
     >
-      {/* Compact Precision Header */}
+      {/* Responsive Header */}
       <header
-        className={`h-13 px-4 border-b flex items-center justify-between gap-4 sticky top-0 z-30 backdrop-blur-md ${
+        className={`px-3 sm:px-5 py-2.5 border-b sticky top-0 z-30 backdrop-blur-md transition-colors ${
           isDark
             ? 'bg-zinc-950/90 border-zinc-800/90'
             : 'bg-white/90 border-zinc-200'
         }`}
       >
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setSidebarOpen((prev) => !prev)}
-            title="Toggle Inspector Sidebar"
-            className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
-              isDark
-                ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                : 'border-zinc-200 bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
-            }`}
-          >
-            {sidebarOpen ? (
-              <PanelLeftClose className="w-4 h-4" />
-            ) : (
-              <PanelLeftOpen className="w-4 h-4" />
-            )}
-          </button>
-
-          <div className="flex items-center gap-2 font-mono text-sm font-bold tracking-tight">
-            <Terminal className="w-4 h-4 text-emerald-500" />
-            <span>algoscope</span>
-            <span
-              className={`text-[10px] font-normal px-1.5 py-0.5 rounded border ${
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => setSidebarOpen((prev) => !prev)}
+              aria-label="Toggle Controls"
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium transition-all active:scale-95 cursor-pointer ${
                 isDark
-                  ? 'border-zinc-800 bg-zinc-900 text-zinc-400'
-                  : 'border-zinc-200 bg-zinc-100 text-zinc-500'
+                  ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-200'
+                  : 'border-zinc-200 bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
               }`}
             >
-              v2.8
-            </span>
-          </div>
+              {sidebarOpen ? (
+                <PanelLeftClose className="w-4 h-4" />
+              ) : (
+                <PanelLeftOpen className="w-4 h-4" />
+              )}
+              <span className="lg:hidden">Controls</span>
+            </button>
 
-          {/* Domain Segmented Tabs */}
-          <nav
-            className={`hidden sm:flex items-center p-0.5 rounded-lg border ml-3 text-xs font-medium ${
-              isDark
-                ? 'bg-zinc-900 border-zinc-800'
-                : 'bg-zinc-100 border-zinc-200'
-            }`}
-          >
-            {(
-              [
-                { id: 'sorting', label: 'Sorting (10)' },
-                { id: 'searching', label: 'Search & Graphs (10)' },
-                { id: 'trees', label: 'BST Trees (8)' },
-              ] as { id: Category; label: string }[]
-            ).map((tab) => {
-              const active = category === tab.id;
-              return (
+            <div className="flex items-center gap-2 font-mono text-sm font-bold tracking-tight">
+              <span className="w-6 h-6 rounded-md bg-gradient-to-br from-violet-500 via-cyan-500 to-emerald-400 flex items-center justify-center text-zinc-950 shadow-sm shrink-0">
+                <Terminal className="w-3.5 h-3.5 stroke-[2.5]" />
+              </span>
+              <span>algoscope</span>
+            </div>
+
+            {/* Desktop Domain Tabs */}
+            <nav
+              className={`hidden md:flex items-center p-0.5 rounded-lg border ml-3 text-xs font-medium ${
+                isDark
+                  ? 'bg-zinc-900 border-zinc-800'
+                  : 'bg-zinc-100 border-zinc-200'
+              }`}
+            >
+              {domainTabs.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => handleCategorySwitch(tab.id)}
                   className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
-                    active
-                      ? isDark
-                        ? 'bg-zinc-800 text-white shadow-xs'
-                        : 'bg-white text-zinc-900 shadow-xs'
+                    category === tab.id
+                      ? tab.activeClass
                       : isDark
                       ? 'text-zinc-400 hover:text-zinc-200'
                       : 'text-zinc-600 hover:text-zinc-900'
@@ -316,83 +341,113 @@ export default function App() {
                 >
                   {tab.label}
                 </button>
-              );
-            })}
-          </nav>
+              ))}
+            </nav>
+          </div>
+
+          {/* Right Utility Buttons */}
+          <div className="flex items-center gap-1.5 text-xs">
+            <button
+              onClick={handleCopyShareLink}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border font-medium transition-all active:scale-95 cursor-pointer ${
+                isDark
+                  ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
+                  : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700'
+              }`}
+            >
+              {copiedLink ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  <span className="hidden sm:inline">Copied</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Share</span>
+                </>
+              )}
+            </button>
+
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle Theme"
+              className={`p-1.5 rounded-md border transition-all active:scale-95 cursor-pointer ${
+                isDark
+                  ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
+                  : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700'
+              }`}
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            <button
+              onClick={() => setShowShortcuts(true)}
+              aria-label="Keyboard Shortcuts"
+              className={`hidden sm:flex p-1.5 rounded-md border transition-all active:scale-95 cursor-pointer ${
+                isDark
+                  ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
+                  : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700'
+              }`}
+            >
+              <Keyboard className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Right Utility Actions */}
-        <div className="flex items-center gap-2 text-xs">
-          <button
-            onClick={handleCopyShareLink}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border font-medium transition-colors cursor-pointer ${
-              isDark
-                ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700'
-            }`}
-          >
-            {copiedLink ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-500" /> Copied
-              </>
-            ) : (
-              <>
-                <Link2 className="w-3.5 h-3.5" /> Share Setup
-              </>
-            )}
-          </button>
-
-          <button
-            onClick={toggleTheme}
-            title="Switch Dark / Light Theme"
-            className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
-              isDark
-                ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700'
-            }`}
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-
-          <button
-            onClick={() => setShowShortcuts(true)}
-            title="Keyboard Shortcuts"
-            className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
-              isDark
-                ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700'
-            }`}
-          >
-            <Keyboard className="w-4 h-4" />
-          </button>
-        </div>
+        {/* Mobile / Tablet Domain Tabs Row */}
+        <nav
+          className={`md:hidden grid grid-cols-3 gap-1 p-1 rounded-lg border mt-2.5 text-xs font-medium ${
+            isDark ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200'
+          }`}
+        >
+          {domainTabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => handleCategorySwitch(tab.id)}
+              className={`py-1.5 rounded-md transition-all text-center cursor-pointer ${
+                category === tab.id
+                  ? tab.activeClass
+                  : isDark
+                  ? 'text-zinc-400'
+                  : 'text-zinc-600'
+              }`}
+            >
+              {tab.shortLabel}
+            </button>
+          ))}
+        </nav>
       </header>
 
-      {/* Main Studio Body: Left Inspector + Live Stage */}
-      <div className="flex-1 flex overflow-hidden">
+      {/* Main Studio Area */}
+      <div className="flex-1 flex relative overflow-hidden">
+        {/* Mobile Backdrop Overlay when Drawer is Open */}
+        {sidebarOpen && (
+          <div
+            onClick={() => setSidebarOpen(false)}
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 lg:hidden"
+          />
+        )}
+
+        {/* Responsive Inspector Sidebar (Slide-over on mobile, docked on desktop) */}
         {sidebarOpen && (
           <aside
-            className={`w-72 shrink-0 border-r overflow-y-auto p-4 space-y-5 ${
+            className={`fixed lg:static inset-y-0 left-0 z-40 w-72 max-w-[85vw] shrink-0 border-r overflow-y-auto p-4 space-y-5 animate-drawer shadow-2xl lg:shadow-none ${
               isDark
-                ? 'bg-zinc-950/95 border-zinc-800/90'
+                ? 'bg-zinc-950 border-zinc-800'
                 : 'bg-white border-zinc-200'
             }`}
           >
-            {/* Mobile Category Switcher */}
-            <div className="sm:hidden grid grid-cols-3 gap-1">
-              {(['sorting', 'searching', 'trees'] as Category[]).map((c) => (
-                <button
-                  key={c}
-                  onClick={() => handleCategorySwitch(c)}
-                  className={`py-1.5 rounded text-xs font-semibold capitalize border cursor-pointer ${
-                    category === c
-                      ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
-                      : 'border-zinc-800 text-zinc-400'
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
+            {/* Mobile Drawer Header */}
+            <div className="flex lg:hidden items-center justify-between border-b border-zinc-800 pb-3">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" /> Configure
+              </span>
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="p-1 rounded-md text-zinc-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             {/* Algorithm List */}
@@ -407,7 +462,7 @@ export default function App() {
                     <button
                       key={item.id}
                       onClick={() => handleAlgorithmSelect(item.id)}
-                      className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                      className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-all cursor-pointer ${
                         active
                           ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40'
                           : isDark
@@ -430,7 +485,7 @@ export default function App() {
               <div className="pt-3 border-t border-zinc-800/80 space-y-2.5">
                 <button
                   onClick={() => setCompareEnabled((prev) => !prev)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-md border text-xs font-semibold transition-all cursor-pointer ${
                     compareEnabled
                       ? 'bg-amber-500/15 border-amber-500/50 text-amber-400'
                       : isDark
@@ -449,9 +504,10 @@ export default function App() {
                 {compareEnabled && (
                   <select
                     value={compareAlgorithm}
-                    onChange={(e) =>
-                      setCompareAlgorithm(e.target.value as AlgorithmType)
-                    }
+                    onChange={(e) => {
+                      setCompareAlgorithm(e.target.value as AlgorithmType);
+                      closeSidebarOnMobile();
+                    }}
                     className={`w-full rounded-md border px-2.5 py-1.5 text-xs font-medium focus:outline-none ${
                       isDark
                         ? 'bg-zinc-900 border-zinc-700 text-amber-300'
@@ -659,12 +715,29 @@ export default function App() {
                   )}
                 </>
               )}
+
+              {/* Mobile Apply / View Button */}
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="lg:hidden w-full py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs cursor-pointer"
+              >
+                View Visualization
+              </button>
             </div>
           </aside>
         )}
 
         {/* Active Stage Viewport */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 flex justify-center">
+        <main
+          key={`${algorithm}-${compareEnabled ? compareAlgorithm : 'solo'}`}
+          className={`flex-1 min-w-0 overflow-y-auto p-3 sm:p-6 flex justify-center animate-panel ${
+            category === 'sorting'
+              ? 'glow-sorting'
+              : category === 'searching'
+              ? 'glow-searching'
+              : 'glow-trees'
+          }`}
+        >
           {mode === 'tree' ? (
             <TreeVisualizerStage
               config={activeConfig}
@@ -691,7 +764,7 @@ export default function App() {
           onClick={() => setShowShortcuts(false)}
         >
           <div
-            className="bg-zinc-900 border border-zinc-800 rounded-xl max-w-md w-full p-5 space-y-4 shadow-2xl text-zinc-100"
+            className="bg-zinc-900 border border-zinc-800 rounded-xl max-w-md w-full p-5 space-y-4 shadow-2xl text-zinc-100 animate-panel"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3">

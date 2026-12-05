@@ -337,7 +337,7 @@ export default function GraphVisualizerStage({
 
         <div className="w-full overflow-x-auto rounded-xl border border-zinc-800 bg-slate-800/50 p-1">
           <div
-            className="grid gap-[1px] min-w-[640px] select-none"
+            className="grid gap-[1px] min-w-[640px] select-none touch-none"
             style={{
               gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
             }}

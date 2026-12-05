@@ -240,28 +240,55 @@ export default function VisualizerStage({
     step: AnimationStep,
     title: string,
     totalStepsCount: number,
-    defaultAccent: string
   ) => {
     const maxValue = Math.max(...step.array, 1);
     const isFinished = currentStepIdx >= totalStepsCount - 1;
     const pointers = derivePointers(step, config.category);
 
-    const getBarColor = (idx: number) => {
-      if (colorblindMode) {
-        if (step.sorted.includes(idx)) return 'bg-sky-400 border-sky-200';
-        if (step.swapping.includes(idx)) return 'bg-orange-500 border-orange-300';
-        if (step.comparing.includes(idx)) return 'bg-yellow-300 border-yellow-100';
-        if (step.eliminated?.includes(idx))
-          return 'bg-slate-800/40 border-zinc-800 opacity-25';
-        return 'bg-indigo-600 border-indigo-400';
-      }
-      if (step.sorted.includes(idx)) return 'bg-emerald-500 border-emerald-400';
-      if (step.swapping.includes(idx)) return 'bg-rose-500 border-rose-400';
-      if (step.comparing.includes(idx)) return 'bg-amber-400 border-amber-300';
-      if (step.eliminated?.includes(idx))
-        return 'bg-slate-800/40 border-zinc-800 opacity-30';
-      return defaultAccent;
-    };
+    const getBarStyle = (
+   value: number,
+   idx: number
+ ): { className: string; background?: string } => {
+   if (colorblindMode) {
+     if (step.sorted.includes(idx)) return { className: 'bg-sky-400 border-sky-200' };
+     if (step.swapping.includes(idx)) return { className: 'bg-orange-500 border-orange-300' };
+     if (step.comparing.includes(idx)) return { className: 'bg-yellow-300 border-yellow-100' };
+     if (step.eliminated?.includes(idx)) return { className: 'bg-zinc-800/30 opacity-20' };
+     return { className: 'bg-indigo-500 border-indigo-300' };
+   }
+
+   if (step.swapping.includes(idx)) {
+     return {
+       className: 'border-white shadow-[0_0_14px_rgba(244,63,94,0.75)] scale-y-[1.02]',
+       background: 'linear-gradient(180deg, #fb7185 0%, #e11d48 100%)',
+     };
+   }
+   if (step.comparing.includes(idx)) {
+     return {
+       className: 'border-white shadow-[0_0_14px_rgba(250,204,21,0.75)] scale-y-[1.02]',
+       background: 'linear-gradient(180deg, #fde047 0%, #eab308 100%)',
+     };
+   }
+   if (step.eliminated?.includes(idx)) {
+     return { className: 'bg-zinc-800/30 opacity-20' };
+   }
+
+   // Map bar value (1..maxValue) to a Cyan -> Violet -> Fuchsia spectrum
+   const ratio = Math.min(1, Math.max(0, value / maxValue));
+   const hue = Math.round(195 + ratio * 125);
+
+   if (step.sorted.includes(idx)) {
+     return {
+       className: 'border-emerald-200/80 shadow-[0_0_10px_rgba(16,185,129,0.35)]',
+       background: 'linear-gradient(180deg, #34d399 0%, #059669 100%)',
+     };
+   }
+
+   return {
+     className: 'border-white/20',
+     background: `linear-gradient(180deg, hsl(${hue}, 88%, 64%) 0%, hsl(${hue}, 78%, 44%) 100%)`,
+   };
+ };
 
     return (
       <div className="bg-zinc-900/95 border border-zinc-800 rounded-lg p-5 flex flex-col justify-between space-y-4">
@@ -300,43 +327,45 @@ export default function VisualizerStage({
         {/* Bars + Floating Pointer Badges */}
         <div
           className={`${
-            compareMeta ? 'h-60' : 'h-76 sm:h-84'
+            compareMeta ? 'h-60' : 'h-56 sm:h-76 lg:h-84'
           } flex items-end justify-center gap-1 overflow-hidden pt-2`}
         >
           {step.array.map((value, idx) => {
-            const heightPercent = Math.max((value / maxValue) * 100, 8);
-            const showLabel =
-              step.array.length <= (compareMeta ? 18 : 26);
-            const tag = pointers[idx];
+         const heightPercent = Math.max((value / maxValue) * 100, 8);
+         const showLabel =
+           step.array.length <= (compareMeta ? 14 : 20);
+         const tag = pointers[idx];
+         const barStyle = getBarStyle(value, idx);
 
-            return (
-              <div
-                key={idx}
-                className="flex-1 flex flex-col items-center justify-end h-full max-w-12"
-              >
-                {showLabel && (
-                  <span className="text-[10px] font-mono text-slate-300 mb-1">
-                    {value}
-                  </span>
-                )}
-                <div
-                  style={{ height: `${heightPercent}%` }}
-                  className={`w-full rounded-t-md border-t transition-all duration-100 ${getBarColor(
-                    idx
-                  )}`}
-                />
-                <div className="h-4 mt-1 flex items-center justify-center">
-                  {tag ? (
-                    <span className="px-1 rounded text-[9px] font-mono font-bold bg-slate-800 text-amber-300 border border-slate-700">
-                      {tag}
-                    </span>
-                  ) : showLabel ? (
-                    <span className="text-[9px] font-mono text-slate-600">{idx}</span>
-                  ) : null}
-                </div>
-              </div>
-            );
-          })}
+         return (
+           <div
+             key={idx}
+             className="flex-1 flex flex-col items-center justify-end h-full max-w-12"
+           >
+             {showLabel && (
+               <span className="text-[10px] font-mono text-zinc-300 mb-1">
+                 {value}
+               </span>
+             )}
+             <div
+               style={{
+                 height: `${heightPercent}%`,
+                 background: barStyle.background,
+               }}
+               className={`w-full rounded-t-md border-t transition-all duration-100 ${barStyle.className}`}
+             />
+             <div className="h-4 mt-1 flex items-center justify-center">
+               {tag ? (
+                 <span className="px-1 rounded text-[9px] font-mono font-bold bg-zinc-800 text-amber-300 border border-zinc-700">
+                   {tag}
+                 </span>
+               ) : showLabel ? (
+                 <span className="text-[9px] font-mono text-zinc-600">{idx}</span>
+               ) : null}
+             </div>
+           </div>
+         );
+       })}
         </div>
 
         <div className="bg-zinc-950/90 border border-zinc-800/80 rounded-xl px-3.5 py-2 text-center">
@@ -448,13 +477,13 @@ export default function VisualizerStage({
             primaryStep,
             primaryMeta.name,
             primarySteps.length,
-            'bg-indigo-500 border-indigo-400'
+            
           )}
           {renderCanvas(
             compareStep,
             compareMeta.name,
             compareSteps.length,
-            'bg-cyan-500 border-cyan-400'
+           
           )}
         </div>
       ) : (
@@ -464,7 +493,7 @@ export default function VisualizerStage({
               primaryStep,
               primaryMeta.name,
               primarySteps.length,
-              'bg-indigo-500 border-indigo-400'
+             
             )}
           </div>
 
