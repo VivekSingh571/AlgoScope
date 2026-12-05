@@ -252,20 +252,20 @@ export default function VisualizerStage({
         if (step.swapping.includes(idx)) return 'bg-orange-500 border-orange-300';
         if (step.comparing.includes(idx)) return 'bg-yellow-300 border-yellow-100';
         if (step.eliminated?.includes(idx))
-          return 'bg-slate-800/40 border-slate-800 opacity-25';
+          return 'bg-slate-800/40 border-zinc-800 opacity-25';
         return 'bg-indigo-600 border-indigo-400';
       }
       if (step.sorted.includes(idx)) return 'bg-emerald-500 border-emerald-400';
       if (step.swapping.includes(idx)) return 'bg-rose-500 border-rose-400';
       if (step.comparing.includes(idx)) return 'bg-amber-400 border-amber-300';
       if (step.eliminated?.includes(idx))
-        return 'bg-slate-800/40 border-slate-800 opacity-30';
+        return 'bg-slate-800/40 border-zinc-800 opacity-30';
       return defaultAccent;
     };
 
     return (
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+      <div className="bg-zinc-900/95 border border-zinc-800 rounded-lg p-5 flex flex-col justify-between space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-white">{title}</h3>
@@ -286,11 +286,11 @@ export default function VisualizerStage({
           </div>
 
           <div className="flex items-center gap-2 text-xs font-mono">
-            <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-amber-400">
+            <span className="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-amber-400">
               Comp: {step.comparisons}
             </span>
             {config.category === 'sorting' && (
-              <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-rose-400">
+              <span className="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-rose-400">
                 Writes: {step.swaps}
               </span>
             )}
@@ -339,7 +339,7 @@ export default function VisualizerStage({
           })}
         </div>
 
-        <div className="bg-slate-950/90 border border-slate-800/80 rounded-xl px-3.5 py-2 text-center">
+        <div className="bg-zinc-950/90 border border-zinc-800/80 rounded-xl px-3.5 py-2 text-center">
           <p className="font-mono text-xs text-indigo-300 truncate">
             {step.description}
           </p>
@@ -351,7 +351,7 @@ export default function VisualizerStage({
   return (
     <div className="max-w-7xl w-full space-y-5 animate-fade-in">
       {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-zinc-900/95 border border-zinc-800 rounded-lg px-6 py-4">
         <div>
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-bold text-white">
@@ -408,7 +408,7 @@ export default function VisualizerStage({
 
       {/* Post-Race Summary Banner */}
       {raceFinished && compareMeta && (
-        <div className="bg-gradient-to-r from-indigo-950/90 via-slate-900 to-amber-950/60 border border-indigo-500/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 animate-fade-in">
+        <div className="bg-gradient-to-r from-indigo-950/90 via-slate-900 to-amber-950/60 border border-indigo-500/40 rounded-lg p-4 flex flex-wrap items-center justify-between gap-4 animate-fade-in">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300">
               <Trophy className="w-5 h-5" />
@@ -468,13 +468,13 @@ export default function VisualizerStage({
             )}
           </div>
 
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-5">
+          <div className="bg-zinc-900/95 border border-zinc-800 rounded-lg p-5 flex flex-col justify-between space-y-5">
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                 <Code2 className="w-4 h-4 text-indigo-400" /> Live Execution Trace
               </div>
 
-              <div className="bg-slate-950 border border-slate-800/80 rounded-xl p-3 font-mono text-xs space-y-1 overflow-x-auto">
+              <div className="bg-zinc-950 border border-zinc-800/80 rounded-xl p-3 font-mono text-xs space-y-1 overflow-x-auto">
                 {primaryMeta.pseudocode.map((line, index) => {
                   const isActive = primaryStep.activeLine === index;
                   return (
@@ -496,7 +496,7 @@ export default function VisualizerStage({
               </div>
             </div>
 
-            <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 space-y-2 text-xs">
+            <div className="bg-zinc-950/70 border border-zinc-800/80 rounded-xl p-3.5 space-y-2 text-xs">
               <div className="font-semibold text-slate-300">Complexity Profile</div>
               <div className="grid grid-cols-2 gap-2 text-slate-400">
                 <div>
@@ -518,7 +518,7 @@ export default function VisualizerStage({
       )}
 
       {/* Playback Controls */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-zinc-900/95 border border-zinc-800 rounded-lg p-5 space-y-4">
         <input
           type="range"
           min={0}
@@ -598,7 +598,7 @@ export default function VisualizerStage({
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
                   speedMs === preset.ms
                     ? 'bg-indigo-600 border-indigo-500 text-white'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    : 'bg-zinc-950 border-zinc-800 text-slate-400 hover:text-white'
                 }`}
               >
                 {preset.label}

@@ -246,9 +246,9 @@ export default function AlgoSelect({
   return (
     <form
       onSubmit={handleSubmit}
-      className="max-w-5xl w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl animate-fade-in"
+      className="max-w-5xl w-full bg-zinc-900/95 border border-zinc-800 rounded-lg p-6 sm:p-8 space-y-6 shadow-xl animate-fade-in"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
             Step 2 of 2 • {category}
@@ -266,7 +266,7 @@ export default function AlgoSelect({
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                 compareEnabled
                   ? 'bg-amber-500/20 border-amber-500 text-amber-300'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  : 'bg-zinc-950 border-zinc-800 text-slate-400 hover:text-white'
               }`}
             >
               <Swords className="w-4 h-4" />
@@ -300,7 +300,7 @@ export default function AlgoSelect({
                 className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                   active
                     ? 'bg-indigo-600/15 border-indigo-500 text-white'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                    : 'bg-zinc-950/60 border-zinc-800 text-slate-300 hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -320,7 +320,7 @@ export default function AlgoSelect({
 
       {/* Challenger Selector */}
       {compareEnabled && !isTreeMode && (
-        <div className="space-y-2 pt-2 border-t border-slate-800/80">
+        <div className="space-y-2 pt-2 border-t border-zinc-800/80">
           <label className="block text-sm font-medium text-amber-300">
             2. Challenger Algorithm (Runs on identical dataset/map)
           </label>
@@ -333,7 +333,7 @@ export default function AlgoSelect({
                 className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                   compareAlgorithm === item.id
                     ? 'bg-amber-500/20 border-amber-500 text-amber-200'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    : 'bg-zinc-950 border-zinc-800 text-slate-400 hover:text-white'
                 }`}
               >
                 {item.name} <span className="opacity-70 font-mono">({item.complexity})</span>
@@ -345,7 +345,7 @@ export default function AlgoSelect({
 
       {/* 2D Graph vs 1D Array / Tree Parameters */}
       {isGridMode ? (
-        <div className="space-y-5 pt-2 border-t border-slate-800/80">
+        <div className="space-y-5 pt-2 border-t border-zinc-800/80">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label className="block text-sm font-medium text-slate-300">
@@ -364,7 +364,7 @@ export default function AlgoSelect({
                     className={`p-2.5 rounded-xl border text-center cursor-pointer ${
                       gridPreset === preset.id
                         ? 'bg-indigo-600/20 border-indigo-500 text-white'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                        : 'bg-zinc-950 border-zinc-800 text-slate-400 hover:text-white'
                     }`}
                   >
                     <div className="text-xs font-bold">{preset.label}</div>
@@ -391,7 +391,7 @@ export default function AlgoSelect({
                     className={`p-2.5 rounded-xl border text-xs font-semibold cursor-pointer ${
                       mapPreset === m.id
                         ? 'bg-emerald-600/20 border-emerald-500 text-emerald-200'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                        : 'bg-zinc-950 border-zinc-800 text-slate-400 hover:text-white'
                     }`}
                   >
                     {m.label}
@@ -484,7 +484,7 @@ export default function AlgoSelect({
                     className={`py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                       speedMs === preset.ms
                         ? 'bg-indigo-600 border-indigo-500 text-white'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                        : 'bg-zinc-950 border-zinc-800 text-slate-400 hover:text-white'
                     }`}
                   >
                     {preset.label}
@@ -517,7 +517,7 @@ export default function AlgoSelect({
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium border cursor-pointer ${
                       activePreset === p.id
                         ? 'bg-indigo-600/25 border-indigo-500 text-indigo-200'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                        : 'bg-zinc-950 border-zinc-800 text-slate-400 hover:text-white'
                     }`}
                   >
                     {p.label}
@@ -529,7 +529,7 @@ export default function AlgoSelect({
               type="text"
               value={arrayInput}
               onChange={(e) => setArrayInput(e.target.value)}
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+              className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-4 py-2.5 text-sm font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
             />
           </div>
 
@@ -542,7 +542,7 @@ export default function AlgoSelect({
                 type="number"
                 value={targetValue}
                 onChange={(e) => setTargetValue(Number(e.target.value))}
-                className="w-full sm:w-48 rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm font-mono text-emerald-400 focus:outline-none focus:border-emerald-500"
+                className="w-full sm:w-48 rounded-xl bg-zinc-950 border border-zinc-800 px-4 py-2.5 text-sm font-mono text-emerald-400 focus:outline-none focus:border-emerald-500"
               />
             </div>
           )}

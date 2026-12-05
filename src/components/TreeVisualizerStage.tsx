@@ -183,7 +183,7 @@ export default function TreeVisualizerStage({
   return (
     <div className="max-w-7xl w-full space-y-5 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900 border border-zinc-800 rounded-lg px-6 py-4">
         <div>
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-bold text-white">{meta.name}</h2>
@@ -210,7 +210,7 @@ export default function TreeVisualizerStage({
               value={newNodeVal}
               onChange={(e) => setNewNodeVal(e.target.value)}
               placeholder="Add key..."
-              className="w-24 rounded-xl bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-indigo-500"
+              className="w-24 rounded-xl bg-zinc-950 border border-slate-700 px-3 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-indigo-500"
             />
             <button
               type="submit"
@@ -242,7 +242,7 @@ export default function TreeVisualizerStage({
 
       {/* Main Split Stage */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-2 bg-slate-900 border border-zinc-800 rounded-lg p-5 flex flex-col justify-between space-y-4">
           {/* Legend */}
           <div className="flex flex-wrap items-center justify-end gap-4 text-xs text-slate-400">
             <span className="flex items-center gap-1.5">
@@ -262,7 +262,7 @@ export default function TreeVisualizerStage({
           {/* Scrollable Zero-Overlap Tree Viewport */}
           <div
             ref={scrollContainerRef}
-            className="w-full h-80 sm:h-96 bg-slate-950/80 border border-slate-800/80 rounded-xl overflow-auto"
+            className="w-full h-80 sm:h-96 bg-zinc-950/80 border border-zinc-800/80 rounded-xl overflow-auto"
           >
             <div
               style={{ width: `${width}px`, height: `${height}px` }}
@@ -335,7 +335,7 @@ export default function TreeVisualizerStage({
                     'bg-amber-500/25 border-amber-400 text-amber-200 z-10';
                 } else if (isEliminated) {
                   style =
-                    'bg-slate-950 border-slate-800 text-slate-700 opacity-30';
+                    'bg-zinc-950 border-zinc-800 text-slate-700 opacity-30';
                 }
 
                 return (
@@ -352,7 +352,7 @@ export default function TreeVisualizerStage({
           </div>
 
           {/* Growing Output Sequence */}
-          <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center gap-2 min-h-12">
+          <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-wrap items-center gap-2 min-h-12">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">
               {config.algorithm === 'bst-search' ? 'Checked Keys:' : 'Output Sequence:'}
             </span>
@@ -372,13 +372,13 @@ export default function TreeVisualizerStage({
         </div>
 
         {/* Right 1/3: Pseudocode & Complexity */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-5">
+        <div className="bg-slate-900 border border-zinc-800 rounded-lg p-5 flex flex-col justify-between space-y-5">
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
               <Code2 className="w-4 h-4 text-indigo-400" /> Live Execution Trace
             </div>
 
-            <div className="bg-slate-950 border border-slate-800/80 rounded-xl p-3 font-mono text-xs space-y-1 overflow-x-auto">
+            <div className="bg-zinc-950 border border-zinc-800/80 rounded-xl p-3 font-mono text-xs space-y-1 overflow-x-auto">
               {meta.pseudocode.map((line, index) => {
                 const isActive = currentStep.activeLine === index;
                 return (
@@ -400,7 +400,7 @@ export default function TreeVisualizerStage({
             </div>
           </div>
 
-          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 space-y-2 text-xs">
+          <div className="bg-zinc-950/70 border border-zinc-800/80 rounded-xl p-3.5 space-y-2 text-xs">
             <div className="font-semibold text-slate-300">Complexity Profile</div>
             <div className="grid grid-cols-2 gap-2 text-slate-400">
               <div>
@@ -421,14 +421,14 @@ export default function TreeVisualizerStage({
       </div>
 
       {/* Step Log Banner */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl px-5 py-3 text-center">
+      <div className="bg-slate-900/90 border border-zinc-800 rounded-xl px-5 py-3 text-center">
         <p className="font-mono text-sm text-indigo-300">
           {currentStep.description}
         </p>
       </div>
 
       {/* Playback Controls */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-slate-900 border border-zinc-800 rounded-lg p-5 space-y-4">
         <input
           type="range"
           min={0}
@@ -505,7 +505,7 @@ export default function TreeVisualizerStage({
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
                   speedMs === preset.ms
                     ? 'bg-indigo-600 border-indigo-500 text-white'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    : 'bg-zinc-950 border-zinc-800 text-slate-400 hover:text-white'
                 }`}
               >
                 {preset.label}
