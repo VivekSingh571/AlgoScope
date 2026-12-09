@@ -139,7 +139,7 @@ export default function VisualizerStage({
   const maxSteps = Math.max(primarySteps.length, compareSteps.length);
 
   const [currentStepIdx, setCurrentStepIdx] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [speedMs, setSpeedMs] = useState<number>(config.speedMs);
   const [isMuted, setIsMuted] = useState<boolean>(soundEngine.isMuted());
   const [colorblindMode, setColorblindMode] = useState<boolean>(
@@ -149,7 +149,7 @@ export default function VisualizerStage({
   useEffect(() => {
     setCurrentStepIdx(0);
     setSpeedMs(config.speedMs);
-    setIsPlaying(true);
+    setIsPlaying(false);
   }, [config]);
 
   // Sonification on step change
@@ -203,13 +203,27 @@ export default function VisualizerStage({
     localStorage.setItem('algoscope_cb', String(next));
   };
 
+  const togglePlayPause = () => {
+    if (currentStepIdx >= maxSteps - 1) {
+      setCurrentStepIdx(0);
+      setIsPlaying(true);
+    } else {
+      setIsPlaying((prev) => !prev);
+    }
+  };
+
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
       if (e.code === 'Space') {
         e.preventDefault();
-        setIsPlaying((prev) => !prev);
+        if (currentStepIdx >= maxSteps - 1) {
+          setCurrentStepIdx(0);
+          setIsPlaying(true);
+        } else {
+          setIsPlaying((prev) => !prev);
+        }
       } else if (e.code === 'ArrowRight') {
         setIsPlaying(false);
         setCurrentStepIdx((prev) => Math.min(maxSteps - 1, prev + 1));
@@ -225,7 +239,7 @@ export default function VisualizerStage({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [maxSteps, isMuted]);
+  }, [maxSteps, isMuted, currentStepIdx]);
 
   const primaryStep =
     primarySteps[Math.min(currentStepIdx, primarySteps.length - 1)];
@@ -235,65 +249,72 @@ export default function VisualizerStage({
       : null;
 
   const raceFinished = Boolean(compareMeta && currentStepIdx >= maxSteps - 1);
+  const isAtEnd = currentStepIdx >= maxSteps - 1;
 
   const renderCanvas = (
     step: AnimationStep,
     title: string,
-    totalStepsCount: number,
+    totalStepsCount: number
   ) => {
     const maxValue = Math.max(...step.array, 1);
     const isFinished = currentStepIdx >= totalStepsCount - 1;
     const pointers = derivePointers(step, config.category);
 
     const getBarStyle = (
-   value: number,
-   idx: number
- ): { className: string; background?: string } => {
-   if (colorblindMode) {
-     if (step.sorted.includes(idx)) return { className: 'bg-sky-400 border-sky-200' };
-     if (step.swapping.includes(idx)) {
+      value: number,
+      idx: number
+    ): { className: string; background?: string } => {
+      if (colorblindMode) {
+        if (step.sorted.includes(idx))
+          return { className: 'bg-sky-400 border-sky-200' };
+        if (step.swapping.includes(idx)) {
+          return {
+            className:
+              'border-white shadow-[0_0_14px_rgba(244,63,94,0.75)] animate-bar-swap',
+            background: 'linear-gradient(180deg, #fb7185 0%, #e11d48 100%)',
+          };
+        }
+        if (step.comparing.includes(idx))
+          return { className: 'bg-yellow-300 border-yellow-100' };
+        if (step.eliminated?.includes(idx))
+          return { className: 'bg-zinc-800/30 opacity-20' };
+        return { className: 'bg-indigo-500 border-indigo-300' };
+      }
+
+      if (step.swapping.includes(idx)) {
+        return {
+          className:
+            'border-white shadow-[0_0_14px_rgba(244,63,94,0.75)] animate-bar-swap',
+          background: 'linear-gradient(180deg, #fb7185 0%, #e11d48 100%)',
+        };
+      }
+      if (step.comparing.includes(idx)) {
+        return {
+          className:
+            'border-white shadow-[0_0_14px_rgba(250,204,21,0.75)] scale-y-[1.02]',
+          background: 'linear-gradient(180deg, #fde047 0%, #eab308 100%)',
+        };
+      }
+      if (step.eliminated?.includes(idx)) {
+        return { className: 'bg-zinc-800/30 opacity-20' };
+      }
+
+      const ratio = Math.min(1, Math.max(0, value / maxValue));
+      const hue = Math.round(195 + ratio * 125);
+
+      if (step.sorted.includes(idx)) {
+        return {
+          className:
+            'border-emerald-200/80 shadow-[0_0_10px_rgba(16,185,129,0.35)]',
+          background: 'linear-gradient(180deg, #34d399 0%, #059669 100%)',
+        };
+      }
+
       return {
-      className: 'border-white shadow-[0_0_14px_rgba(244,63,94,0.75)] animate-bar-swap',
-      background: 'linear-gradient(180deg, #fb7185 0%, #e11d48 100%)',
+        className: 'border-white/20',
+        background: `linear-gradient(180deg, hsl(${hue}, 88%, 64%) 0%, hsl(${hue}, 78%, 44%) 100%)`,
       };
-    }
-     if (step.comparing.includes(idx)) return { className: 'bg-yellow-300 border-yellow-100' };
-     if (step.eliminated?.includes(idx)) return { className: 'bg-zinc-800/30 opacity-20' };
-     return { className: 'bg-indigo-500 border-indigo-300' };
-   }
-
-   if (step.swapping.includes(idx)) {
-      return {
-      className: 'border-white shadow-[0_0_14px_rgba(244,63,94,0.75)] animate-bar-swap',
-      background: 'linear-gradient(180deg, #fb7185 0%, #e11d48 100%)',
-      };
-    }
-   if (step.comparing.includes(idx)) {
-     return {
-       className: 'border-white shadow-[0_0_14px_rgba(250,204,21,0.75)] scale-y-[1.02]',
-       background: 'linear-gradient(180deg, #fde047 0%, #eab308 100%)',
-     };
-   }
-   if (step.eliminated?.includes(idx)) {
-     return { className: 'bg-zinc-800/30 opacity-20' };
-   }
-
-   // Map bar value (1..maxValue) to a Cyan -> Violet -> Fuchsia spectrum
-   const ratio = Math.min(1, Math.max(0, value / maxValue));
-   const hue = Math.round(195 + ratio * 125);
-
-   if (step.sorted.includes(idx)) {
-     return {
-       className: 'border-emerald-200/80 shadow-[0_0_10px_rgba(16,185,129,0.35)]',
-       background: 'linear-gradient(180deg, #34d399 0%, #059669 100%)',
-     };
-   }
-
-   return {
-     className: 'border-white/20',
-     background: `linear-gradient(180deg, hsl(${hue}, 88%, 64%) 0%, hsl(${hue}, 78%, 44%) 100%)`,
-   };
- };
+    };
 
     return (
       <div className="bg-zinc-900/95 border border-zinc-800 rounded-lg p-5 flex flex-col justify-between space-y-4">
@@ -313,7 +334,8 @@ export default function VisualizerStage({
               )}
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Frame {Math.min(currentStepIdx + 1, totalStepsCount)} / {totalStepsCount}
+              Frame {Math.min(currentStepIdx + 1, totalStepsCount)} /{' '}
+              {totalStepsCount}
             </p>
           </div>
 
@@ -336,47 +358,86 @@ export default function VisualizerStage({
           } flex items-end justify-center gap-1 overflow-hidden pt-2`}
         >
           {step.array.map((value, idx) => {
-         const heightPercent = Math.max((value / maxValue) * 100, 8);
-         const showLabel =
-           step.array.length <= (compareMeta ? 12 : 18);
-         const tag = pointers[idx];
-         const barStyle = getBarStyle(value, idx);
+            const heightPercent = Math.max((value / maxValue) * 100, 8);
+            const showLabel = step.array.length <= (compareMeta ? 12 : 18);
+            const tag = pointers[idx];
+            const barStyle = getBarStyle(value, idx);
 
-         return (
-           <div
-             key={idx}
-             className="flex-1 flex flex-col items-center justify-end h-full max-w-12"
-           >
-             {showLabel && (
-               <span className="text-[10px] font-mono text-zinc-300 mb-1">
-                 {value}
-               </span>
-             )}
-             <div
-               style={{
-                 height: `${heightPercent}%`,
-                 background: barStyle.background,
-               }}
-               className={`w-full rounded-t-md border-t transition-all duration-100 ${barStyle.className}`}
-             />
-             <div className="h-4 mt-1 flex items-center justify-center">
-               {tag ? (
-                 <span className="px-1 rounded text-[9px] font-mono font-bold bg-zinc-800 text-amber-300 border border-zinc-700">
-                   {tag}
-                 </span>
-               ) : showLabel ? (
-                 <span className="text-[9px] font-mono text-zinc-600">{idx}</span>
-               ) : null}
-             </div>
-           </div>
-         );
-       })}
+            return (
+              <div
+                key={idx}
+                className="flex-1 flex flex-col items-center justify-end h-full max-w-12"
+              >
+                {showLabel && (
+                  <span className="text-[10px] font-mono text-zinc-300 mb-1">
+                    {value}
+                  </span>
+                )}
+                <div
+                  style={{
+                    height: `${heightPercent}%`,
+                    background: barStyle.background,
+                  }}
+                  className={`w-full rounded-t-md border-t transition-all duration-100 ${barStyle.className}`}
+                />
+                <div className="h-4 mt-1 flex items-center justify-center">
+                  {tag ? (
+                    <span className="px-1 rounded text-[9px] font-mono font-bold bg-zinc-800 text-amber-300 border border-zinc-700">
+                      {tag}
+                    </span>
+                  ) : showLabel ? (
+                    <span className="text-[9px] font-mono text-zinc-600">
+                      {idx}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         <div className="bg-zinc-950/90 border border-zinc-800/80 rounded-xl px-3.5 py-2 text-center">
           <p className="font-mono text-xs text-indigo-300 truncate">
             {step.description}
           </p>
+        </div>
+
+        {/* Live Array & Final Sorted Result Strip */}
+        <div className="bg-zinc-950/80 border border-zinc-800/80 rounded-xl px-3 py-2 flex items-center gap-2 overflow-x-auto">
+          <span
+            className={`text-[10px] font-mono uppercase tracking-wider shrink-0 px-2 py-0.5 rounded font-semibold ${
+              isFinished
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                : 'bg-zinc-900 text-zinc-400 border border-zinc-800'
+            }`}
+          >
+            {isFinished
+              ? config.category === 'searching'
+                ? 'Final State'
+                : 'Sorted Result'
+              : 'Array'}
+          </span>
+          <div className="flex items-center gap-1 font-mono text-[11px]">
+            {step.array.map((val, idx) => {
+              const active =
+                step.swapping.includes(idx) || step.comparing.includes(idx);
+              const done = step.sorted.includes(idx);
+              return (
+                <span
+                  key={idx}
+                  className={`px-1.5 py-0.5 rounded transition-colors shrink-0 ${
+                    active
+                      ? 'bg-amber-400 text-zinc-950 font-bold'
+                      : done
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/20'
+                      : 'bg-zinc-900 text-zinc-300'
+                  }`}
+                >
+                  {val}
+                </span>
+              );
+            })}
+          </div>
         </div>
       </div>
     );
@@ -400,7 +461,7 @@ export default function VisualizerStage({
             )}
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            [Space] Play/Pause • [←/→] Step • [R] Reset • [M] Sound
+            [Space] Play/Pause/Replay • [←/→] Step • [R] Reset • [M] Sound
           </p>
         </div>
 
@@ -414,7 +475,11 @@ export default function VisualizerStage({
                 : 'bg-slate-800 border-slate-700 text-slate-400'
             }`}
           >
-            {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            {isMuted ? (
+              <VolumeX className="w-3.5 h-3.5" />
+            ) : (
+              <Volume2 className="w-3.5 h-3.5" />
+            )}
             {isMuted ? 'Muted' : 'Sound On'}
           </button>
 
@@ -453,20 +518,33 @@ export default function VisualizerStage({
               </div>
               <p className="text-sm text-slate-200 mt-0.5">
                 {primarySteps.length === compareSteps.length ? (
-                  <>Both algorithms finished in <strong>{primarySteps.length} steps</strong>!</>
+                  <>
+                    Both algorithms finished in{' '}
+                    <strong>{primarySteps.length} steps</strong>!
+                  </>
                 ) : primarySteps.length < compareSteps.length ? (
                   <>
                     <strong>{primaryMeta.name}</strong> won in{' '}
-                    <span className="text-emerald-400 font-mono font-bold">{primarySteps.length}</span> steps vs.{' '}
-                    <span className="text-rose-400 font-mono">{compareSteps.length}</span> steps for{' '}
-                    <strong>{compareMeta.name}</strong>!
+                    <span className="text-emerald-400 font-mono font-bold">
+                      {primarySteps.length}
+                    </span>{' '}
+                    steps vs.{' '}
+                    <span className="text-rose-400 font-mono">
+                      {compareSteps.length}
+                    </span>{' '}
+                    steps for <strong>{compareMeta.name}</strong>!
                   </>
                 ) : (
                   <>
                     <strong>{compareMeta.name}</strong> won in{' '}
-                    <span className="text-emerald-400 font-mono font-bold">{compareSteps.length}</span> steps vs.{' '}
-                    <span className="text-rose-400 font-mono">{primarySteps.length}</span> steps for{' '}
-                    <strong>{primaryMeta.name}</strong>!
+                    <span className="text-emerald-400 font-mono font-bold">
+                      {compareSteps.length}
+                    </span>{' '}
+                    steps vs.{' '}
+                    <span className="text-rose-400 font-mono">
+                      {primarySteps.length}
+                    </span>{' '}
+                    steps for <strong>{primaryMeta.name}</strong>!
                   </>
                 )}
               </p>
@@ -478,34 +556,20 @@ export default function VisualizerStage({
       {/* Stage Layout */}
       {compareMeta && compareStep ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {renderCanvas(
-            primaryStep,
-            primaryMeta.name,
-            primarySteps.length,
-            
-          )}
-          {renderCanvas(
-            compareStep,
-            compareMeta.name,
-            compareSteps.length,
-           
-          )}
+          {renderCanvas(primaryStep, primaryMeta.name, primarySteps.length)}
+          {renderCanvas(compareStep, compareMeta.name, compareSteps.length)}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div className="lg:col-span-2">
-            {renderCanvas(
-              primaryStep,
-              primaryMeta.name,
-              primarySteps.length,
-             
-            )}
+            {renderCanvas(primaryStep, primaryMeta.name, primarySteps.length)}
           </div>
 
           <div className="bg-zinc-900/95 border border-zinc-800 rounded-lg p-5 flex flex-col justify-between space-y-5">
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                <Code2 className="w-4 h-4 text-indigo-400" /> Live Execution Trace
+                <Code2 className="w-4 h-4 text-indigo-400" /> Live Execution
+                Trace
               </div>
 
               <div className="bg-zinc-950 border border-zinc-800/80 rounded-xl p-3 font-mono text-xs space-y-1 overflow-x-auto">
@@ -531,19 +595,33 @@ export default function VisualizerStage({
             </div>
 
             <div className="bg-zinc-950/70 border border-zinc-800/80 rounded-xl p-3.5 space-y-2 text-xs">
-              <div className="font-semibold text-slate-300">Complexity Profile</div>
+              <div className="font-semibold text-slate-300">
+                Complexity Profile
+              </div>
               <div className="grid grid-cols-2 gap-2 text-slate-400">
                 <div>
-                  Best Time: <span className="font-mono text-emerald-400">{primaryMeta.timeComplexity.best}</span>
+                  Best Time:{' '}
+                  <span className="font-mono text-emerald-400">
+                    {primaryMeta.timeComplexity.best}
+                  </span>
                 </div>
                 <div>
-                  Worst Time: <span className="font-mono text-rose-400">{primaryMeta.timeComplexity.worst}</span>
+                  Worst Time:{' '}
+                  <span className="font-mono text-rose-400">
+                    {primaryMeta.timeComplexity.worst}
+                  </span>
                 </div>
                 <div>
-                  Average: <span className="font-mono text-amber-400">{primaryMeta.timeComplexity.average}</span>
+                  Average:{' '}
+                  <span className="font-mono text-amber-400">
+                    {primaryMeta.timeComplexity.average}
+                  </span>
                 </div>
                 <div>
-                  Space: <span className="font-mono text-indigo-400">{primaryMeta.spaceComplexity}</span>
+                  Space:{' '}
+                  <span className="font-mono text-indigo-400">
+                    {primaryMeta.spaceComplexity}
+                  </span>
                 </div>
               </div>
             </div>
@@ -587,15 +665,16 @@ export default function VisualizerStage({
               <SkipBack className="w-4 h-4" />
             </button>
             <button
-              onClick={() => {
-                if (currentStepIdx >= maxSteps - 1) setCurrentStepIdx(0);
-                setIsPlaying((prev) => !prev);
-              }}
+              onClick={togglePlayPause}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm cursor-pointer"
             >
               {isPlaying ? (
                 <>
                   <Pause className="w-4 h-4 fill-current" /> Pause
+                </>
+              ) : isAtEnd ? (
+                <>
+                  <RotateCcw className="w-4 h-4" /> Replay
                 </>
               ) : (
                 <>

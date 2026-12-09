@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Keyboard,
   X,
@@ -229,21 +229,39 @@ export default function App() {
       ? { rows: 18, cols: 34 }
       : { rows: 24, cols: 44 };
 
-  const activeConfig: VisualizerConfig = {
-    category,
-    algorithm,
-    compareAlgorithm: compareEnabled && !isTreeMode ? compareAlgorithm : undefined,
-    arraySize: isGridMode ? dims.rows * dims.cols : customArray.length,
-    speedMs: isGridMode ? 15 : isTreeMode ? 350 : 90,
-    customArray,
-    targetValue,
-    gridRows: dims.rows,
-    gridCols: dims.cols,
-    wallDensity,
-    includeWeights,
-    beamWidth,
-    mapPreset,
-  };
+  const activeConfig: VisualizerConfig = useMemo(
+  () => ({
+      category,
+      algorithm,
+      compareAlgorithm: compareEnabled && !isTreeMode ? compareAlgorithm : undefined,
+      arraySize: isGridMode ? dims.rows * dims.cols : customArray.length,
+      speedMs: isGridMode ? 15 : isTreeMode ? 350 : 90,
+      customArray,
+      targetValue,
+      gridRows: dims.rows,
+      gridCols: dims.cols,
+      wallDensity,
+      includeWeights,
+      beamWidth,
+      mapPreset,
+    }),
+    [
+      category,
+      algorithm,
+      compareEnabled,
+      isTreeMode,
+      compareAlgorithm,
+      isGridMode,
+      dims.rows,
+      dims.cols,
+      customArray,
+      targetValue,
+      wallDensity,
+      includeWeights,
+      beamWidth,
+      mapPreset,
+    ]
+  );
 
   const isDark = theme === 'dark';
 

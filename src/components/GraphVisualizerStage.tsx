@@ -84,7 +84,9 @@ export default function GraphVisualizerStage({
       config.mapPreset ?? 'random'
     )
   );
-  const [dragMode, setDragMode] = useState<'none' | 'wall' | 'start' | 'target'>('none');
+  const [dragMode, setDragMode] = useState<'none' | 'wall' | 'start' | 'target'>(
+    'none'
+  );
   const [showMetrics, setShowMetrics] = useState<boolean>(cols <= 24);
   const [isMuted, setIsMuted] = useState<boolean>(soundEngine.isMuted());
 
@@ -130,13 +132,13 @@ export default function GraphVisualizerStage({
   const maxSteps = Math.max(primarySteps.length, compareSteps.length);
 
   const [currentStepIdx, setCurrentStepIdx] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [speedMs, setSpeedMs] = useState<number>(Math.min(config.speedMs, 35));
 
   useEffect(() => {
     setCurrentStepIdx(0);
     setSpeedMs(Math.min(config.speedMs, 35));
-    setIsPlaying(true);
+    setIsPlaying(false);
   }, [primarySteps, compareSteps, config.speedMs]);
 
   // Sonification for graph exploration
@@ -150,10 +152,19 @@ export default function GraphVisualizerStage({
     if (step?.current) {
       const [r, c] = step.current.split(',').map(Number);
       const dist =
-        Math.abs(r - graphState.target.row) + Math.abs(c - graphState.target.col);
+        Math.abs(r - graphState.target.row) +
+        Math.abs(c - graphState.target.col);
       soundEngine.playTone(rows + cols - dist, 1, rows + cols, 'sine', 0.03);
     }
-  }, [currentStepIdx, isPlaying, primarySteps, maxSteps, graphState.target, rows, cols]);
+  }, [
+    currentStepIdx,
+    isPlaying,
+    primarySteps,
+    maxSteps,
+    graphState.target,
+    rows,
+    cols,
+  ]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -175,11 +186,26 @@ export default function GraphVisualizerStage({
     soundEngine.setMuted(next);
   };
 
+  const togglePlayPause = () => {
+    if (currentStepIdx >= maxSteps - 1) {
+      setCurrentStepIdx(0);
+      setIsPlaying(true);
+    } else {
+      setIsPlaying((prev) => !prev);
+    }
+  };
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return;
       if (e.code === 'Space') {
         e.preventDefault();
-        setIsPlaying((prev) => !prev);
+        if (currentStepIdx >= maxSteps - 1) {
+          setCurrentStepIdx(0);
+          setIsPlaying(true);
+        } else {
+          setIsPlaying((prev) => !prev);
+        }
       } else if (e.code === 'ArrowRight') {
         setIsPlaying(false);
         setCurrentStepIdx((prev) => Math.min(maxSteps - 1, prev + 1));
@@ -195,7 +221,7 @@ export default function GraphVisualizerStage({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [maxSteps, isMuted]);
+  }, [maxSteps, isMuted, currentStepIdx]);
 
   const primaryStep =
     primarySteps[Math.min(currentStepIdx, primarySteps.length - 1)];
@@ -229,7 +255,9 @@ export default function GraphVisualizerStage({
       setGraphState((prev) => {
         const newGrid = prev.grid.map((row) =>
           row.map((node) =>
-            node.type === 'start' ? { ...node, type: 'empty' as const, weight: 1 } : { ...node }
+            node.type === 'start'
+              ? { ...node, type: 'empty' as const, weight: 1 }
+              : { ...node }
           )
         );
         newGrid[r][c] = { row: r, col: c, type: 'start', weight: 1 };
@@ -241,7 +269,9 @@ export default function GraphVisualizerStage({
       setGraphState((prev) => {
         const newGrid = prev.grid.map((row) =>
           row.map((node) =>
-            node.type === 'target' ? { ...node, type: 'empty' as const, weight: 1 } : { ...node }
+            node.type === 'target'
+              ? { ...node, type: 'empty' as const, weight: 1 }
+              : { ...node }
           )
         );
         newGrid[r][c] = { row: r, col: c, type: 'target', weight: 1 };
@@ -254,7 +284,9 @@ export default function GraphVisualizerStage({
     setGraphState((prev) => {
       const cell = prev.grid[r][c];
       if (cell.type === 'start' || cell.type === 'target') return prev;
-      const newGrid = prev.grid.map((row) => row.map((node) => ({ ...node })));
+      const newGrid = prev.grid.map((row) =>
+        row.map((node) => ({ ...node }))
+      );
       if (cell.type === 'wall') {
         newGrid[r][c].type = 'empty';
         newGrid[r][c].weight = 1;
@@ -278,6 +310,7 @@ export default function GraphVisualizerStage({
   };
 
   const raceFinished = Boolean(compareMeta && currentStepIdx >= maxSteps - 1);
+  const isAtEnd = currentStepIdx >= maxSteps - 1;
   const finalPrimary = primarySteps[primarySteps.length - 1];
   const finalCompare = compareSteps[compareSteps.length - 1];
 
@@ -293,12 +326,16 @@ export default function GraphVisualizerStage({
 
     const getCellStyle = (node: GridNode) => {
       const k = `${node.row},${node.col}`;
-      if (node.type === 'start') return 'bg-emerald-500 border-emerald-300 z-10 cursor-grab';
-      if (node.type === 'target') return 'bg-rose-500 border-rose-300 z-10 cursor-grab';
+      if (node.type === 'start')
+        return 'bg-emerald-500 border-emerald-300 z-10 cursor-grab';
+      if (node.type === 'target')
+        return 'bg-rose-500 border-rose-300 z-10 cursor-grab';
       if (node.type === 'wall') return 'bg-slate-700 border-slate-600';
-      if (pathSet.has(k)) return 'bg-amber-400 border-amber-200 z-10 animate-cell-pop';
+      if (pathSet.has(k))
+        return 'bg-amber-400 border-amber-200 z-10 animate-cell-pop';
       if (step.current === k) return 'bg-white border-indigo-300 z-10';
-      if (frontierSet.has(k)) return 'bg-cyan-400/80 border-cyan-300/60 animate-cell-pop';
+      if (frontierSet.has(k))
+        return 'bg-cyan-400/80 border-cyan-300/60 animate-cell-pop';
       if (visitedSet.has(k)) {
         return node.weight > 1
           ? 'bg-indigo-700/80 border-indigo-500/40'
@@ -321,7 +358,8 @@ export default function GraphVisualizerStage({
               )}
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Step {Math.min(currentStepIdx + 1, totalStepsCount)} / {totalStepsCount}
+              Step {Math.min(currentStepIdx + 1, totalStepsCount)} /{' '}
+              {totalStepsCount}
             </p>
           </div>
 
@@ -355,11 +393,15 @@ export default function GraphVisualizerStage({
                       node
                     )}`}
                   >
-                    {metric && node.type !== 'start' && node.type !== 'target' && (
-                      <span className="text-[8px] font-mono font-bold text-white/90 leading-none">
-                        {metric.h !== undefined ? metric.g + metric.h : metric.g}
-                      </span>
-                    )}
+                    {metric &&
+                      node.type !== 'start' &&
+                      node.type !== 'target' && (
+                        <span className="text-[8px] font-mono font-bold text-white/90 leading-none">
+                          {metric.h !== undefined
+                            ? metric.g + metric.h
+                            : metric.g}
+                        </span>
+                      )}
                   </div>
                 );
               })
@@ -395,7 +437,8 @@ export default function GraphVisualizerStage({
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Drag Start (Green) / Target (Red) to move • Click/drag empty cells for walls
+            Drag Start (Green) / Target (Red) to move • Click/drag empty cells
+            for walls
           </p>
         </div>
 
@@ -408,7 +451,11 @@ export default function GraphVisualizerStage({
                 : 'bg-slate-800 border-slate-700 text-slate-400'
             }`}
           >
-            {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            {isMuted ? (
+              <VolumeX className="w-3.5 h-3.5" />
+            ) : (
+              <Volume2 className="w-3.5 h-3.5" />
+            )}
           </button>
 
           {cols <= 24 && (
@@ -479,9 +526,15 @@ export default function GraphVisualizerStage({
               </div>
               <p className="text-sm text-slate-200 mt-0.5">
                 <strong>{primaryMeta.name}</strong> explored{' '}
-                <span className="font-mono font-bold text-indigo-300">{finalPrimary.nodesExplored}</span> nodes (Cost: {finalPrimary.pathCost || '∞'}) vs.{' '}
+                <span className="font-mono font-bold text-indigo-300">
+                  {finalPrimary.nodesExplored}
+                </span>{' '}
+                nodes (Cost: {finalPrimary.pathCost || '∞'}) vs.{' '}
                 <strong>{compareMeta.name}</strong> exploring{' '}
-                <span className="font-mono font-bold text-amber-300">{finalCompare.nodesExplored}</span> nodes (Cost: {finalCompare.pathCost || '∞'}).
+                <span className="font-mono font-bold text-amber-300">
+                  {finalCompare.nodesExplored}
+                </span>{' '}
+                nodes (Cost: {finalCompare.pathCost || '∞'}).
               </p>
             </div>
           </div>
@@ -491,25 +544,31 @@ export default function GraphVisualizerStage({
       {/* Legend Bar */}
       <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-slate-400 bg-slate-900/60 border border-zinc-800/80 rounded-xl py-2.5 px-4">
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-xs bg-emerald-500 inline-block" /> Start (Draggable)
+          <span className="w-3 h-3 rounded-xs bg-emerald-500 inline-block" />{' '}
+          Start (Draggable)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-xs bg-rose-500 inline-block" /> Target (Draggable)
+          <span className="w-3 h-3 rounded-xs bg-rose-500 inline-block" />{' '}
+          Target (Draggable)
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-xs bg-slate-700 inline-block" /> Wall
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-xs bg-amber-950 border border-amber-700 inline-block" /> Weight (5x)
+          <span className="w-3 h-3 rounded-xs bg-amber-950 border border-amber-700 inline-block" />{' '}
+          Weight (5x)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-xs bg-cyan-400 inline-block" /> Frontier
+          <span className="w-3 h-3 rounded-xs bg-cyan-400 inline-block" />{' '}
+          Frontier
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-xs bg-indigo-500 inline-block" /> Visited
+          <span className="w-3 h-3 rounded-xs bg-indigo-500 inline-block" />{' '}
+          Visited
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-xs bg-amber-400 inline-block" /> Final Path
+          <span className="w-3 h-3 rounded-xs bg-amber-400 inline-block" />{' '}
+          Final Path
         </span>
       </div>
 
@@ -522,13 +581,18 @@ export default function GraphVisualizerStage({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div className="lg:col-span-2">
-            {renderGridBoard(primaryStep, primaryMeta.name, primarySteps.length)}
+            {renderGridBoard(
+              primaryStep,
+              primaryMeta.name,
+              primarySteps.length
+            )}
           </div>
 
           <div className="bg-slate-900 border border-zinc-800 rounded-lg p-5 flex flex-col justify-between space-y-5">
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                <Code2 className="w-4 h-4 text-indigo-400" /> Live Execution Trace
+                <Code2 className="w-4 h-4 text-indigo-400" /> Live Execution
+                Trace
               </div>
 
               <div className="bg-zinc-950 border border-zinc-800/80 rounded-xl p-3 font-mono text-xs space-y-1 overflow-x-auto">
@@ -554,19 +618,33 @@ export default function GraphVisualizerStage({
             </div>
 
             <div className="bg-zinc-950/70 border border-zinc-800/80 rounded-xl p-3.5 space-y-2 text-xs">
-              <div className="font-semibold text-slate-300">Complexity Profile</div>
+              <div className="font-semibold text-slate-300">
+                Complexity Profile
+              </div>
               <div className="grid grid-cols-2 gap-2 text-slate-400">
                 <div>
-                  Best Time: <span className="font-mono text-emerald-400">{primaryMeta.timeComplexity.best}</span>
+                  Best Time:{' '}
+                  <span className="font-mono text-emerald-400">
+                    {primaryMeta.timeComplexity.best}
+                  </span>
                 </div>
                 <div>
-                  Worst Time: <span className="font-mono text-rose-400">{primaryMeta.timeComplexity.worst}</span>
+                  Worst Time:{' '}
+                  <span className="font-mono text-rose-400">
+                    {primaryMeta.timeComplexity.worst}
+                  </span>
                 </div>
                 <div>
-                  Average: <span className="font-mono text-amber-400">{primaryMeta.timeComplexity.average}</span>
+                  Average:{' '}
+                  <span className="font-mono text-amber-400">
+                    {primaryMeta.timeComplexity.average}
+                  </span>
                 </div>
                 <div>
-                  Space: <span className="font-mono text-indigo-400">{primaryMeta.spaceComplexity}</span>
+                  Space:{' '}
+                  <span className="font-mono text-indigo-400">
+                    {primaryMeta.spaceComplexity}
+                  </span>
                 </div>
               </div>
             </div>
@@ -610,15 +688,16 @@ export default function GraphVisualizerStage({
               <SkipBack className="w-4 h-4" />
             </button>
             <button
-              onClick={() => {
-                if (currentStepIdx >= maxSteps - 1) setCurrentStepIdx(0);
-                setIsPlaying((prev) => !prev);
-              }}
+              onClick={togglePlayPause}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm cursor-pointer"
             >
               {isPlaying ? (
                 <>
                   <Pause className="w-4 h-4 fill-current" /> Pause
+                </>
+              ) : isAtEnd ? (
+                <>
+                  <RotateCcw className="w-4 h-4" /> Replay
                 </>
               ) : (
                 <>
