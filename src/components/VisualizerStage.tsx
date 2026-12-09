@@ -251,18 +251,23 @@ export default function VisualizerStage({
  ): { className: string; background?: string } => {
    if (colorblindMode) {
      if (step.sorted.includes(idx)) return { className: 'bg-sky-400 border-sky-200' };
-     if (step.swapping.includes(idx)) return { className: 'bg-orange-500 border-orange-300' };
+     if (step.swapping.includes(idx)) {
+      return {
+      className: 'border-white shadow-[0_0_14px_rgba(244,63,94,0.75)] animate-bar-swap',
+      background: 'linear-gradient(180deg, #fb7185 0%, #e11d48 100%)',
+      };
+    }
      if (step.comparing.includes(idx)) return { className: 'bg-yellow-300 border-yellow-100' };
      if (step.eliminated?.includes(idx)) return { className: 'bg-zinc-800/30 opacity-20' };
      return { className: 'bg-indigo-500 border-indigo-300' };
    }
 
    if (step.swapping.includes(idx)) {
-     return {
-       className: 'border-white shadow-[0_0_14px_rgba(244,63,94,0.75)] scale-y-[1.02]',
-       background: 'linear-gradient(180deg, #fb7185 0%, #e11d48 100%)',
-     };
-   }
+      return {
+      className: 'border-white shadow-[0_0_14px_rgba(244,63,94,0.75)] animate-bar-swap',
+      background: 'linear-gradient(180deg, #fb7185 0%, #e11d48 100%)',
+      };
+    }
    if (step.comparing.includes(idx)) {
      return {
        className: 'border-white shadow-[0_0_14px_rgba(250,204,21,0.75)] scale-y-[1.02]',
@@ -327,13 +332,13 @@ export default function VisualizerStage({
         {/* Bars + Floating Pointer Badges */}
         <div
           className={`${
-            compareMeta ? 'h-60' : 'h-56 sm:h-76 lg:h-84'
+            compareMeta ? 'h-60' : 'h-52 sm:h-72 lg:h-84'
           } flex items-end justify-center gap-1 overflow-hidden pt-2`}
         >
           {step.array.map((value, idx) => {
          const heightPercent = Math.max((value / maxValue) * 100, 8);
          const showLabel =
-           step.array.length <= (compareMeta ? 14 : 20);
+           step.array.length <= (compareMeta ? 12 : 18);
          const tag = pointers[idx];
          const barStyle = getBarStyle(value, idx);
 
@@ -378,7 +383,7 @@ export default function VisualizerStage({
   };
 
   return (
-    <div className="max-w-7xl w-full space-y-5 animate-fade-in">
+    <div className="max-w-[1440px] w-full space-y-5 animate-fade-in">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 bg-zinc-900/95 border border-zinc-800 rounded-lg px-6 py-4">
         <div>

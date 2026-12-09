@@ -6,12 +6,10 @@ import {
   Moon,
   Link2,
   Check,
-  PanelLeftClose,
-  PanelLeftOpen,
+  SlidersHorizontal,
   Swords,
   Shuffle,
-  Terminal,
-  SlidersHorizontal,
+  Layers,
 } from 'lucide-react';
 import type {
   AlgorithmType,
@@ -105,10 +103,8 @@ export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(
     () => (localStorage.getItem('algoscope_theme') as 'dark' | 'light') || 'dark'
   );
-  // Open sidebar by default on desktop (>= 1024px), collapsed drawer on mobile/tablet
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
-  );
+  // Slide-over drawer anchored to the extreme left; starts closed so visualizer is full-size immediately
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
 
@@ -121,9 +117,8 @@ export default function App() {
     urlCompare && ALGORITHM_META[urlCompare] ? urlCompare : 'merge'
   );
 
-  // Use slightly more compact default array size on mobile screens
   const defaultArrayLen =
-    typeof window !== 'undefined' && window.innerWidth < 640 ? 18 : 28;
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 16 : 28;
 
   const [arraySize, setArraySize] = useState<number>(defaultArrayLen);
   const [datasetPreset, setDatasetPreset] = useState<DatasetPreset>('random');
@@ -160,12 +155,6 @@ export default function App() {
     window.history.replaceState({}, '', `${window.location.pathname}?${nextParams.toString()}`);
   }, [algorithm, compareEnabled, compareAlgorithm, isTreeMode]);
 
-  const closeSidebarOnMobile = () => {
-    if (window.innerWidth < 1024) {
-      setSidebarOpen(false);
-    }
-  };
-
   const handleCategorySwitch = (nextCat: Category) => {
     setCategory(nextCat);
     const defaultAlgo = ALGO_LIST[nextCat][0].id;
@@ -179,7 +168,7 @@ export default function App() {
       setRawInput(bst.join(', '));
       setTargetValue(35);
     } else {
-      const size = window.innerWidth < 640 ? 18 : nextCat === 'searching' ? 32 : 28;
+      const size = window.innerWidth < 640 ? 16 : nextCat === 'searching' ? 32 : 28;
       const fresh = buildDataset(size, 'random');
       setArraySize(size);
       setCustomArray(fresh);
@@ -199,7 +188,7 @@ export default function App() {
     } else if (!compat.some((c) => c.id === compareAlgorithm) && compat.length > 0) {
       setCompareAlgorithm(compat[0].id);
     }
-    closeSidebarOnMobile();
+    setDrawerOpen(false);
   };
 
   const regenerateArray = (size = arraySize, preset = datasetPreset) => {
@@ -258,112 +247,107 @@ export default function App() {
 
   const isDark = theme === 'dark';
 
-  const domainTabs: { id: Category; label: string; shortLabel: string; activeClass: string }[] = [
+  const domainTabs: { id: Category; label: string; accent: string }[] = [
     {
       id: 'sorting',
-      label: 'Sorting (10)',
-      shortLabel: 'Sorting',
-      activeClass: 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-sm',
+      label: 'Sorting',
+      accent: 'bg-violet-600 text-white shadow-xs',
     },
     {
       id: 'searching',
-      label: 'Search & Graphs (10)',
-      shortLabel: 'Search & Graphs',
-      activeClass: 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-sm',
+      label: 'Graphs & Search',
+      accent: 'bg-sky-600 text-white shadow-xs',
     },
     {
       id: 'trees',
-      label: 'BST Trees (8)',
-      shortLabel: 'BST Trees',
-      activeClass: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-sm',
+      label: 'BST Trees',
+      accent: 'bg-amber-600 text-white shadow-xs',
     },
   ];
 
   return (
     <div
       className={`min-h-screen flex flex-col transition-colors duration-200 ${
-        isDark ? 'bg-dot-dark text-zinc-100' : 'bg-dot-light text-zinc-900'
+        isDark ? 'studio-canvas-dark text-slate-100' : 'studio-canvas-light text-zinc-900'
       }`}
     >
-      {/* Responsive Header */}
+      {/* Unified Edge-to-Edge Top Navbar */}
       <header
-        className={`px-3 sm:px-5 py-2.5 border-b sticky top-0 z-30 backdrop-blur-md transition-colors ${
+        className={`sticky top-0 z-30 border-b backdrop-blur-xl transition-colors ${
           isDark
-            ? 'bg-zinc-950/90 border-zinc-800/90'
-            : 'bg-white/90 border-zinc-200'
+            ? 'bg-[#0d111a]/90 border-slate-800/80'
+            : 'bg-white/90 border-zinc-200/90'
         }`}
       >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          {/* Extreme-Left Controls Trigger + Logo */}
+          <div className="flex items-center gap-3">
             <button
-              onClick={() => setSidebarOpen((prev) => !prev)}
-              aria-label="Toggle Controls"
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium transition-all active:scale-95 cursor-pointer ${
+              onClick={() => setDrawerOpen(true)}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all active:scale-95 cursor-pointer ${
                 isDark
-                  ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-200'
-                  : 'border-zinc-200 bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
+                  ? 'bg-slate-800/90 border-slate-700 text-slate-100 hover:bg-slate-700'
+                  : 'bg-zinc-100 border-zinc-300 text-zinc-800 hover:bg-zinc-200'
               }`}
             >
-              {sidebarOpen ? (
-                <PanelLeftClose className="w-4 h-4" />
-              ) : (
-                <PanelLeftOpen className="w-4 h-4" />
-              )}
-              <span className="lg:hidden">Controls</span>
+              <SlidersHorizontal className="w-3.5 h-3.5 text-sky-500" />
+              <span>Algorithms</span>
             </button>
 
-            <div className="flex items-center gap-2 font-mono text-sm font-bold tracking-tight">
-              <span className="w-6 h-6 rounded-md bg-gradient-to-br from-violet-500 via-cyan-500 to-emerald-400 flex items-center justify-center text-zinc-950 shadow-sm shrink-0">
-                <Terminal className="w-3.5 h-3.5 stroke-[2.5]" />
+            <div className="flex items-center gap-2 select-none">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-sky-500 via-violet-500 to-amber-400 flex items-center justify-center text-white shadow-xs">
+                <Layers className="w-4 h-4" />
+              </div>
+              <span className="font-bold tracking-tight text-base">
+                AlgoScope
               </span>
-              <span>algoscope</span>
             </div>
-
-            {/* Desktop Domain Tabs */}
-            <nav
-              className={`hidden md:flex items-center p-0.5 rounded-lg border ml-3 text-xs font-medium ${
-                isDark
-                  ? 'bg-zinc-900 border-zinc-800'
-                  : 'bg-zinc-100 border-zinc-200'
-              }`}
-            >
-              {domainTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => handleCategorySwitch(tab.id)}
-                  className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
-                    category === tab.id
-                      ? tab.activeClass
-                      : isDark
-                      ? 'text-zinc-400 hover:text-zinc-200'
-                      : 'text-zinc-600 hover:text-zinc-900'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </nav>
           </div>
 
-          {/* Right Utility Buttons */}
-          <div className="flex items-center gap-1.5 text-xs">
+          {/* Center Domain Switcher */}
+          <nav
+            className={`order-3 sm:order-2 w-full sm:w-auto grid grid-cols-3 sm:flex items-center p-1 rounded-xl border text-xs font-semibold ${
+              isDark
+                ? 'bg-slate-950/80 border-slate-800'
+                : 'bg-zinc-100 border-zinc-200'
+            }`}
+          >
+            {domainTabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => handleCategorySwitch(tab.id)}
+                className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer text-center ${
+                  category === tab.id
+                    ? tab.accent
+                    : isDark
+                    ? 'text-slate-400 hover:text-white'
+                    : 'text-zinc-600 hover:text-zinc-950'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Right Utility Actions */}
+          <div className="order-2 sm:order-3 flex items-center gap-2 text-xs">
             <button
               onClick={handleCopyShareLink}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border font-medium transition-all active:scale-95 cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-medium transition-all active:scale-95 cursor-pointer ${
                 isDark
-                  ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                  : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700'
+                  ? 'bg-slate-800/80 border-slate-700 text-slate-200 hover:bg-slate-700'
+                  : 'bg-zinc-100 border-zinc-300 text-zinc-700 hover:bg-zinc-200'
               }`}
             >
               {copiedLink ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-500" />
-                  <span className="hidden sm:inline">Copied</span>
+                  <span className="hidden md:inline">Copied</span>
                 </>
               ) : (
                 <>
                   <Link2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Share</span>
+                  <span className="hidden md:inline">Share</span>
                 </>
               )}
             </button>
@@ -371,89 +355,67 @@ export default function App() {
             <button
               onClick={toggleTheme}
               aria-label="Toggle Theme"
-              className={`p-1.5 rounded-md border transition-all active:scale-95 cursor-pointer ${
+              className={`p-2 rounded-xl border transition-all active:scale-95 cursor-pointer ${
                 isDark
-                  ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                  : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700'
+                  ? 'bg-slate-800/80 border-slate-700 text-slate-200 hover:bg-slate-700'
+                  : 'bg-zinc-100 border-zinc-300 text-zinc-700 hover:bg-zinc-200'
               }`}
             >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
 
             <button
               onClick={() => setShowShortcuts(true)}
-              aria-label="Keyboard Shortcuts"
-              className={`hidden sm:flex p-1.5 rounded-md border transition-all active:scale-95 cursor-pointer ${
+              aria-label="Shortcuts"
+              className={`hidden sm:flex p-2 rounded-xl border transition-all active:scale-95 cursor-pointer ${
                 isDark
-                  ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                  : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700'
+                  ? 'bg-slate-800/80 border-slate-700 text-slate-200 hover:bg-slate-700'
+                  : 'bg-zinc-100 border-zinc-300 text-zinc-700 hover:bg-zinc-200'
               }`}
             >
-              <Keyboard className="w-4 h-4" />
+              <Keyboard className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
-
-        {/* Mobile / Tablet Domain Tabs Row */}
-        <nav
-          className={`md:hidden grid grid-cols-3 gap-1 p-1 rounded-lg border mt-2.5 text-xs font-medium ${
-            isDark ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200'
-          }`}
-        >
-          {domainTabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => handleCategorySwitch(tab.id)}
-              className={`py-1.5 rounded-md transition-all text-center cursor-pointer ${
-                category === tab.id
-                  ? tab.activeClass
-                  : isDark
-                  ? 'text-zinc-400'
-                  : 'text-zinc-600'
-              }`}
-            >
-              {tab.shortLabel}
-            </button>
-          ))}
-        </nav>
       </header>
 
-      {/* Main Studio Area */}
-      <div className="flex-1 flex relative overflow-hidden">
-        {/* Mobile Backdrop Overlay when Drawer is Open */}
-        {sidebarOpen && (
+      {/* Extreme-Left Slide-Over Drawer (Never shrinks or shifts the visualizer) */}
+      {drawerOpen && (
+        <>
           <div
-            onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 lg:hidden"
+            onClick={() => setDrawerOpen(false)}
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs z-40"
           />
-        )}
 
-        {/* Responsive Inspector Sidebar (Slide-over on mobile, docked on desktop) */}
-        {sidebarOpen && (
           <aside
-            className={`fixed lg:static inset-y-0 left-0 z-40 w-72 max-w-[85vw] shrink-0 border-r overflow-y-auto p-4 space-y-5 animate-drawer shadow-2xl lg:shadow-none ${
+            className={`fixed inset-y-0 left-0 z-50 w-80 max-w-[88vw] border-r overflow-y-auto p-5 space-y-5 shadow-2xl animate-drawer-left ${
               isDark
-                ? 'bg-zinc-950 border-zinc-800'
-                : 'bg-white border-zinc-200'
+                ? 'bg-[#0d111a] border-slate-800 text-slate-100'
+                : 'bg-white border-zinc-200 text-zinc-900'
             }`}
           >
-            {/* Mobile Drawer Header */}
-            <div className="flex lg:hidden items-center justify-between border-b border-zinc-800 pb-3">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" /> Configure
-              </span>
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between border-b border-slate-800/40 pb-3">
+              <div className="flex items-center gap-2 font-bold text-sm">
+                <SlidersHorizontal className="w-4 h-4 text-sky-500" />
+                <span>Algorithms & Parameters</span>
+              </div>
               <button
-                onClick={() => setSidebarOpen(false)}
-                className="p-1 rounded-md text-zinc-400 hover:text-white cursor-pointer"
+                onClick={() => setDrawerOpen(false)}
+                className={`p-1.5 rounded-lg cursor-pointer ${
+                  isDark
+                    ? 'bg-slate-800 text-slate-300 hover:text-white'
+                    : 'bg-zinc-100 text-zinc-600 hover:text-zinc-900'
+                }`}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Algorithm List */}
+            {/* Algorithm Selector List */}
             <div className="space-y-1.5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                Algorithm
+              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                Choose Algorithm ({ALGO_LIST[category].length})
               </div>
               <div className="space-y-1">
                 {ALGO_LIST[category].map((item) => {
@@ -462,16 +424,16 @@ export default function App() {
                     <button
                       key={item.id}
                       onClick={() => handleAlgorithmSelect(item.id)}
-                      className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                         active
-                          ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40'
+                          ? 'bg-sky-500/15 text-sky-400 border border-sky-500/50 font-semibold'
                           : isDark
-                          ? 'text-zinc-300 hover:bg-zinc-900 border border-transparent'
-                          : 'text-zinc-700 hover:bg-zinc-100 border border-transparent'
+                          ? 'bg-slate-900/70 text-slate-300 hover:bg-slate-800 border border-transparent'
+                          : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 border border-transparent'
                       }`}
                     >
                       <span className="truncate">{item.label}</span>
-                      <span className="font-mono text-[10px] opacity-70 ml-2 shrink-0">
+                      <span className="font-mono text-[10px] opacity-75 ml-2 shrink-0">
                         {item.badge}
                       </span>
                     </button>
@@ -482,21 +444,21 @@ export default function App() {
 
             {/* Side-by-Side Race Toggle */}
             {!isTreeMode && (
-              <div className="pt-3 border-t border-zinc-800/80 space-y-2.5">
+              <div className="pt-3 border-t border-slate-800/40 space-y-2.5">
                 <button
                   onClick={() => setCompareEnabled((prev) => !prev)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-md border text-xs font-semibold transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                     compareEnabled
                       ? 'bg-amber-500/15 border-amber-500/50 text-amber-400'
                       : isDark
-                      ? 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700'
-                      : 'bg-zinc-100 border-zinc-200 text-zinc-700'
+                      ? 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'
+                      : 'bg-zinc-100 border-zinc-200 text-zinc-800'
                   }`}
                 >
                   <span className="flex items-center gap-2">
                     <Swords className="w-3.5 h-3.5" /> Side-by-Side Race
                   </span>
-                  <span className="font-mono text-[10px]">
+                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-black/20">
                     {compareEnabled ? 'ON' : 'OFF'}
                   </span>
                 </button>
@@ -504,13 +466,10 @@ export default function App() {
                 {compareEnabled && (
                   <select
                     value={compareAlgorithm}
-                    onChange={(e) => {
-                      setCompareAlgorithm(e.target.value as AlgorithmType);
-                      closeSidebarOnMobile();
-                    }}
-                    className={`w-full rounded-md border px-2.5 py-1.5 text-xs font-medium focus:outline-none ${
+                    onChange={(e) => setCompareAlgorithm(e.target.value as AlgorithmType)}
+                    className={`w-full rounded-xl border px-3 py-2 text-xs font-medium focus:outline-none ${
                       isDark
-                        ? 'bg-zinc-900 border-zinc-700 text-amber-300'
+                        ? 'bg-slate-900 border-slate-700 text-amber-300'
                         : 'bg-white border-zinc-300 text-zinc-900'
                     }`}
                   >
@@ -524,17 +483,17 @@ export default function App() {
               </div>
             )}
 
-            {/* Parameters Section */}
-            <div className="pt-3 border-t border-zinc-800/80 space-y-3">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                Parameters
+            {/* Dataset / Grid Parameters */}
+            <div className="pt-3 border-t border-slate-800/40 space-y-3">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                Dataset & Map Parameters
               </div>
 
               {isGridMode ? (
                 <>
                   <div className="space-y-1.5">
-                    <label className="text-xs text-zinc-400">Grid Scale</label>
-                    <div className="grid grid-cols-3 gap-1">
+                    <label className="text-xs text-slate-400">Grid Scale</label>
+                    <div className="grid grid-cols-3 gap-1.5">
                       {(
                         [
                           { id: 'medium', label: '14×24' },
@@ -545,10 +504,10 @@ export default function App() {
                         <button
                           key={g.id}
                           onClick={() => setGridPreset(g.id)}
-                          className={`py-1.5 rounded text-[11px] font-mono border cursor-pointer ${
+                          className={`py-1.5 rounded-lg text-[11px] font-mono border cursor-pointer ${
                             gridPreset === g.id
-                              ? 'border-emerald-500 bg-emerald-500/15 text-emerald-400'
-                              : 'border-zinc-800 text-zinc-400'
+                              ? 'border-sky-500 bg-sky-500/15 text-sky-400'
+                              : 'border-slate-700/60 text-slate-400'
                           }`}
                         >
                           {g.label}
@@ -558,8 +517,8 @@ export default function App() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs text-zinc-400">Topology</label>
-                    <div className="grid grid-cols-3 gap-1">
+                    <label className="text-xs text-slate-400">Map Topology</label>
+                    <div className="grid grid-cols-3 gap-1.5">
                       {(
                         [
                           { id: 'random', label: 'Scatter' },
@@ -570,10 +529,10 @@ export default function App() {
                         <button
                           key={m.id}
                           onClick={() => setMapPreset(m.id)}
-                          className={`py-1.5 rounded text-[11px] border cursor-pointer ${
+                          className={`py-1.5 rounded-lg text-[11px] border cursor-pointer ${
                             mapPreset === m.id
-                              ? 'border-emerald-500 bg-emerald-500/15 text-emerald-400'
-                              : 'border-zinc-800 text-zinc-400'
+                              ? 'border-sky-500 bg-sky-500/15 text-sky-400'
+                              : 'border-slate-700/60 text-slate-400'
                           }`}
                         >
                           {m.label}
@@ -584,7 +543,7 @@ export default function App() {
 
                   {mapPreset === 'random' && (
                     <div className="space-y-1">
-                      <div className="flex justify-between text-xs text-zinc-400">
+                      <div className="flex justify-between text-xs text-slate-400">
                         <span>Wall Density</span>
                         <span className="font-mono">{Math.round(wallDensity * 100)}%</span>
                       </div>
@@ -595,24 +554,24 @@ export default function App() {
                         step={0.02}
                         value={wallDensity}
                         onChange={(e) => setWallDensity(Number(e.target.value))}
-                        className="w-full accent-emerald-500 cursor-pointer"
+                        className="w-full cursor-pointer"
                       />
                     </div>
                   )}
 
-                  <label className="flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={includeWeights}
                       onChange={(e) => setIncludeWeights(e.target.checked)}
-                      className="accent-emerald-500"
+                      className="accent-sky-500"
                     />
-                    Weighted Terrain (5x)
+                    Weighted Terrain (5x Cost)
                   </label>
 
                   {(algorithm === 'beam' || compareAlgorithm === 'beam') && (
                     <div className="space-y-1">
-                      <div className="flex justify-between text-xs text-zinc-400">
+                      <div className="flex justify-between text-xs text-slate-400">
                         <span>Beam Width (W)</span>
                         <span className="font-mono">{beamWidth}</span>
                       </div>
@@ -622,7 +581,7 @@ export default function App() {
                         max={12}
                         value={beamWidth}
                         onChange={(e) => setBeamWidth(Number(e.target.value))}
-                        className="w-full accent-emerald-500 cursor-pointer"
+                        className="w-full cursor-pointer"
                       />
                     </div>
                   )}
@@ -630,25 +589,25 @@ export default function App() {
               ) : (
                 <>
                   <div className="space-y-1">
-                    <div className="flex justify-between text-xs text-zinc-400">
-                      <span>Items</span>
-                      <span className="font-mono">{arraySize}</span>
+                    <div className="flex justify-between text-xs text-slate-400">
+                      <span>Sample Size</span>
+                      <span className="font-mono">{arraySize} items</span>
                     </div>
                     <input
                       type="range"
                       min={5}
-                      max={isTreeMode ? 20 : 70}
+                      max={isTreeMode ? 20 : 64}
                       value={arraySize}
                       onChange={(e) => {
                         const next = Number(e.target.value);
                         setArraySize(next);
                         regenerateArray(next, datasetPreset);
                       }}
-                      className="w-full accent-emerald-500 cursor-pointer"
+                      className="w-full cursor-pointer"
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-1">
+                  <div className="grid grid-cols-2 gap-1.5">
                     {(
                       [
                         { id: 'random', label: 'Random' },
@@ -663,10 +622,10 @@ export default function App() {
                           setDatasetPreset(p.id);
                           regenerateArray(arraySize, p.id);
                         }}
-                        className={`py-1.5 rounded text-[11px] border cursor-pointer ${
+                        className={`py-1.5 rounded-lg text-[11px] border cursor-pointer ${
                           datasetPreset === p.id
-                            ? 'border-emerald-500 bg-emerald-500/15 text-emerald-400'
-                            : 'border-zinc-800 text-zinc-400'
+                            ? 'border-sky-500 bg-sky-500/15 text-sky-400'
+                            : 'border-slate-700/60 text-slate-400'
                         }`}
                       >
                         {p.label}
@@ -675,13 +634,13 @@ export default function App() {
                   </div>
 
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between text-xs text-zinc-400">
-                      <span>Values</span>
+                    <div className="flex items-center justify-between text-xs text-slate-400">
+                      <span>Custom Input</span>
                       <button
                         onClick={() => regenerateArray()}
-                        className="flex items-center gap-1 text-emerald-400 hover:underline cursor-pointer"
+                        className="flex items-center gap-1 text-sky-400 hover:underline cursor-pointer"
                       >
-                        <Shuffle className="w-3 h-3" /> Shuffle
+                        <Shuffle className="w-3 h-3" /> New Random
                       </button>
                     </div>
                     <input
@@ -690,9 +649,9 @@ export default function App() {
                       onChange={(e) => setRawInput(e.target.value)}
                       onBlur={applyManualInput}
                       onKeyDown={(e) => e.key === 'Enter' && applyManualInput()}
-                      className={`w-full rounded-md border px-2.5 py-1.5 text-xs font-mono focus:outline-none ${
+                      className={`w-full rounded-xl border px-3 py-1.5 text-xs font-mono focus:outline-none ${
                         isDark
-                          ? 'bg-zinc-900 border-zinc-800 text-zinc-200 focus:border-emerald-500'
+                          ? 'bg-slate-900 border-slate-700 text-slate-200 focus:border-sky-400'
                           : 'bg-zinc-50 border-zinc-300 text-zinc-900'
                       }`}
                     />
@@ -700,14 +659,14 @@ export default function App() {
 
                   {(category === 'searching' || algorithm === 'bst-search') && (
                     <div className="space-y-1">
-                      <label className="text-xs text-zinc-400">Target Key</label>
+                      <label className="text-xs text-slate-400">Target Key</label>
                       <input
                         type="number"
                         value={targetValue}
                         onChange={(e) => setTargetValue(Number(e.target.value))}
-                        className={`w-full rounded-md border px-2.5 py-1.5 text-xs font-mono focus:outline-none ${
+                        className={`w-full rounded-xl border px-3 py-1.5 text-xs font-mono focus:outline-none ${
                           isDark
-                            ? 'bg-zinc-900 border-zinc-800 text-emerald-400 focus:border-emerald-500'
+                            ? 'bg-slate-900 border-slate-700 text-emerald-400 focus:border-emerald-400'
                             : 'bg-zinc-50 border-zinc-300 text-emerald-700'
                         }`}
                       />
@@ -716,64 +675,57 @@ export default function App() {
                 </>
               )}
 
-              {/* Mobile Apply / View Button */}
               <button
-                onClick={() => setSidebarOpen(false)}
-                className="lg:hidden w-full py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs cursor-pointer"
+                onClick={() => setDrawerOpen(false)}
+                className="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs cursor-pointer shadow-sm"
               >
-                View Visualization
+                Done
               </button>
             </div>
           </aside>
-        )}
+        </>
+      )}
 
-        {/* Active Stage Viewport */}
-        <main
-          key={`${algorithm}-${compareEnabled ? compareAlgorithm : 'solo'}`}
-          className={`flex-1 min-w-0 overflow-y-auto p-3 sm:p-6 flex justify-center animate-panel ${
-            category === 'sorting'
-              ? 'glow-sorting'
-              : category === 'searching'
-              ? 'glow-searching'
-              : 'glow-trees'
-          }`}
-        >
-          {mode === 'tree' ? (
-            <TreeVisualizerStage
-              config={activeConfig}
-              onEditParams={() => setSidebarOpen(true)}
-            />
-          ) : mode === 'grid' ? (
-            <GraphVisualizerStage
-              config={activeConfig}
-              onEditParams={() => setSidebarOpen(true)}
-            />
-          ) : (
-            <VisualizerStage
-              config={activeConfig}
-              onEditParams={() => setSidebarOpen(true)}
-            />
-          )}
-        </main>
-      </div>
+      {/* Full-Width Visualizer Stage (Never resizes when drawer opens) */}
+      <main
+        key={`${algorithm}-${compareEnabled ? compareAlgorithm : 'solo'}`}
+        className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 flex justify-center animate-stage"
+      >
+        {mode === 'tree' ? (
+          <TreeVisualizerStage
+            config={activeConfig}
+            onEditParams={() => setDrawerOpen(true)}
+          />
+        ) : mode === 'grid' ? (
+          <GraphVisualizerStage
+            config={activeConfig}
+            onEditParams={() => setDrawerOpen(true)}
+          />
+        ) : (
+          <VisualizerStage
+            config={activeConfig}
+            onEditParams={() => setDrawerOpen(true)}
+          />
+        )}
+      </main>
 
       {/* Shortcuts Modal */}
       {showShortcuts && (
         <div
-          className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50"
           onClick={() => setShowShortcuts(false)}
         >
           <div
-            className="bg-zinc-900 border border-zinc-800 rounded-xl max-w-md w-full p-5 space-y-4 shadow-2xl text-zinc-100 animate-panel"
+            className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl text-slate-100 animate-stage"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="font-mono text-sm font-bold flex items-center gap-2">
-                <Keyboard className="w-4 h-4 text-emerald-400" /> Keyboard & Mouse Controls
+                <Keyboard className="w-4 h-4 text-sky-400" /> Keyboard & Touch Controls
               </h3>
               <button
                 onClick={() => setShowShortcuts(false)}
-                className="text-zinc-400 hover:text-white cursor-pointer"
+                className="text-slate-400 hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -786,11 +738,11 @@ export default function App() {
                 { key: 'R', desc: 'Reset visualization to frame 1' },
                 { key: 'M', desc: 'Mute / Unmute Web Audio synthesizer' },
                 { key: 'Drag Green/Red', desc: 'Move Start or Target node on graph' },
-                { key: 'Click / Drag', desc: 'Draw or erase walls on graph' },
+                { key: 'Click / Touch', desc: 'Draw or erase walls on graph' },
               ].map((item) => (
                 <div key={item.key} className="flex items-center justify-between">
-                  <span className="text-zinc-300">{item.desc}</span>
-                  <kbd className="px-2 py-0.5 rounded bg-zinc-950 border border-zinc-700 font-mono text-[11px] text-emerald-400">
+                  <span className="text-slate-300">{item.desc}</span>
+                  <kbd className="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 font-mono text-[11px] text-sky-300">
                     {item.key}
                   </kbd>
                 </div>

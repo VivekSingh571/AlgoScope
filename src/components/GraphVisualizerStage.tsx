@@ -296,9 +296,9 @@ export default function GraphVisualizerStage({
       if (node.type === 'start') return 'bg-emerald-500 border-emerald-300 z-10 cursor-grab';
       if (node.type === 'target') return 'bg-rose-500 border-rose-300 z-10 cursor-grab';
       if (node.type === 'wall') return 'bg-slate-700 border-slate-600';
-      if (pathSet.has(k)) return 'bg-amber-400 border-amber-200 z-10';
+      if (pathSet.has(k)) return 'bg-amber-400 border-amber-200 z-10 animate-cell-pop';
       if (step.current === k) return 'bg-white border-indigo-300 z-10';
-      if (frontierSet.has(k)) return 'bg-cyan-400/80 border-cyan-300/60';
+      if (frontierSet.has(k)) return 'bg-cyan-400/80 border-cyan-300/60 animate-cell-pop';
       if (visitedSet.has(k)) {
         return node.weight > 1
           ? 'bg-indigo-700/80 border-indigo-500/40'
@@ -337,7 +337,7 @@ export default function GraphVisualizerStage({
 
         <div className="w-full overflow-x-auto rounded-xl border border-zinc-800 bg-slate-800/50 p-1">
           <div
-            className="grid gap-[1px] min-w-[640px] select-none touch-none"
+            className="grid gap-[1px] min-w-[480px] sm:min-w-[640px] select-none touch-none"
             style={{
               gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
             }}
@@ -378,7 +378,7 @@ export default function GraphVisualizerStage({
 
   return (
     <div
-      className="max-w-7xl w-full space-y-5 animate-fade-in"
+      className="max-w-[1440px] w-full space-y-5 animate-fade-in"
       onMouseUp={() => setDragMode('none')}
     >
       {/* Header */}

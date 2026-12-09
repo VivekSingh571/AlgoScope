@@ -181,7 +181,7 @@ export default function TreeVisualizerStage({
   const nodeList = Object.values(nodes);
 
   return (
-    <div className="max-w-7xl w-full space-y-5 animate-fade-in">
+    <div className="max-w-[1440px] w-full space-y-5 animate-fade-in">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900 border border-zinc-800 rounded-lg px-6 py-4">
         <div>
@@ -262,7 +262,7 @@ export default function TreeVisualizerStage({
           {/* Scrollable Zero-Overlap Tree Viewport */}
           <div
             ref={scrollContainerRef}
-            className="w-full h-72 sm:h-96 bg-zinc-950/80 border border-zinc-800/80 rounded-xl overflow-auto"
+            className="w-full h-64 sm:h-88 bg-zinc-950/80 border border-zinc-800/80 rounded-xl overflow-auto"
           >
             <div
               style={{ width: `${width}px`, height: `${height}px` }}
