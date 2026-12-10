@@ -79,7 +79,7 @@ npm install
 
 # 3. Start the Vite development server
 npm run dev
-
+```
 ## Tech stack
 
 Frontend: React 19, TypeScript, Vite
