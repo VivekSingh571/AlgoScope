@@ -70,8 +70,8 @@ src/
 ## Local Setup
 
 # 1. Clone the repository
-git clone [https://github.com/VivekSingh571/algo-visualizer.git](https://github.com/VivekSingh571/algo-visualizer.git)
-cd algo-visualizer
+git clone https://github.com/VivekSingh571/AlgoScope.git
+cd AlgoScope
 
 # 2. Install dependencies
 npm install
