@@ -159,6 +159,7 @@ export default function App() {
     setCategory(nextCat);
     const defaultAlgo = ALGO_LIST[nextCat][0].id;
     setAlgorithm(defaultAlgo);
+    setCompareAlgorithm(ALGO_LIST[nextCat][1]?.id ?? defaultAlgo);
     setCompareEnabled(false);
 
     if (nextCat === 'trees') {
@@ -285,9 +286,11 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col transition-colors duration-200 ${
+        data-theme={theme}
+        className={`min-h-screen flex flex-col transition-colors duration-200 ${
         isDark ? 'studio-canvas-dark text-slate-100' : 'studio-canvas-light text-zinc-900'
       }`}
+      
     >
       {/* Unified Edge-to-Edge Top Navbar */}
       <header

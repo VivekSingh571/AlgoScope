@@ -115,3 +115,122 @@ input[type="range"]::-webkit-slider-thumb {
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.2);
 }
+
+/* =========================================================
+   Polished Light Mode Overrides (when data-theme="light")
+   ========================================================= */
+[data-theme="light"] .studio-canvas-light {
+  background: #f1f5f9;
+}
+
+/* Primary stage cards */
+[data-theme="light"] main .bg-slate-900,
+[data-theme="light"] main .bg-zinc-900\/95,
+[data-theme="light"] main .bg-slate-900\/90,
+[data-theme="light"] main .bg-slate-900\/60,
+[data-theme="light"] main .bg-slate-900\/70 {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+/* Inner wells (pseudocode box, step log, array strip, complexity cards) */
+[data-theme="light"] main .bg-zinc-950,
+[data-theme="light"] main .bg-zinc-950\/90,
+[data-theme="light"] main .bg-zinc-950\/80,
+[data-theme="light"] main .bg-zinc-950\/70 {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Fix the dark ARRAY label & unsorted array pills in Light Mode */
+[data-theme="light"] main .bg-zinc-900 {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+}
+
+/* Sorted pills in Array Result strip */
+[data-theme="light"] main .bg-emerald-500\/15 {
+  background-color: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+
+/* Active/swapping pill in Array Result strip */
+[data-theme="light"] main .bg-amber-400.text-zinc-950 {
+  background-color: #f59e0b !important;
+  color: #ffffff !important;
+}
+
+/* Fix washed-out active line in Live Execution Trace */
+[data-theme="light"] main .bg-indigo-600\/25,
+[data-theme="light"] main .bg-indigo-500\/25 {
+  background-color: #e0e7ff !important;
+  color: #1e1b4b !important;
+  border-left-color: #4f46e5 !important;
+}
+
+/* Borders */
+[data-theme="light"] main .border-zinc-800,
+[data-theme="light"] main .border-zinc-800\/80,
+[data-theme="light"] main .border-slate-800,
+[data-theme="light"] main .border-slate-700 {
+  border-color: #e2e8f0 !important;
+}
+
+/* Typography hierarchy */
+[data-theme="light"] main .text-white {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] main button.bg-indigo-600,
+[data-theme="light"] main button.bg-indigo-600 * {
+  color: #ffffff !important;
+}
+
+[data-theme="light"] main .text-slate-200,
+[data-theme="light"] main .text-slate-300,
+[data-theme="light"] main .text-zinc-300 {
+  color: #1e293b !important;
+}
+
+[data-theme="light"] main .text-slate-400,
+[data-theme="light"] main .text-zinc-400 {
+  color: #475569 !important;
+}
+
+[data-theme="light"] main .text-indigo-300 {
+  color: #3730a3 !important;
+}
+
+[data-theme="light"] main .text-amber-300,
+[data-theme="light"] main .text-amber-400 {
+  color: #b45309 !important;
+}
+
+[data-theme="light"] main .text-rose-400 {
+  color: #be123c !important;
+}
+
+[data-theme="light"] main .text-emerald-300,
+[data-theme="light"] main .text-emerald-400 {
+  color: #047857 !important;
+}
+
+/* Secondary buttons inside stage headers & playback bars */
+[data-theme="light"] main button.bg-slate-800 {
+  background-color: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+}
+
+[data-theme="light"] main button.bg-slate-800:hover {
+  background-color: #e2e8f0 !important;
+}
+
+/* Graph grid cells in Light Mode */
+[data-theme="light"] .aspect-square.bg-zinc-950 {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
