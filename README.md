@@ -65,7 +65,7 @@ src/
 ├── utils/
 │   └── soundEngine.ts      # Web Audio API oscillator synthesizer
 └── App.tsx                 # Responsive studio shell, extreme-left drawer & URL state sync
-
+```
 
 ## Local Setup
 
