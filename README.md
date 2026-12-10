@@ -65,3 +65,26 @@ src/
 ├── utils/
 │   └── soundEngine.ts      # Web Audio API oscillator synthesizer
 └── App.tsx                 # Responsive studio shell, extreme-left drawer & URL state sync
+
+
+## Local Setup
+
+# 1. Clone the repository
+git clone [https://github.com/VivekSingh571/algo-visualizer.git](https://github.com/VivekSingh571/algo-visualizer.git)
+cd algo-visualizer
+
+# 2. Install dependencies
+npm install
+
+# 3. Start the Vite development server
+npm run dev
+
+## Tech stack
+
+Frontend: React 19, TypeScript, Vite
+
+Styling: Tailwind CSS v4 (data-theme dual-theme architecture)
+
+Icons & Audio: Lucide React, Native Web Audio API
+
+Deployment: Vercel
