@@ -250,3 +250,108 @@ input[type="range"]::-webkit-slider-thumb:hover {
 [data-theme="light"] main .bg-gradient-to-r.from-indigo-950\/90 strong {
   color: #0f172a !important;
 }
+
+
+/* =========================================================
+   Studio Surface Depth & Visual Polish (Light + Dark)
+   ========================================================= */
+
+/* 1. Richer Ambient Viewport Backdrops */
+[data-theme="dark"] .studio-canvas-dark {
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(99, 102, 241, 0.16), transparent),
+    #070a11 !important;
+}
+
+[data-theme="light"] .studio-canvas-light {
+  background:
+    radial-gradient(ellipse 85% 45% at 50% -5%, rgba(99, 102, 241, 0.12), transparent),
+    #eef2f7 !important;
+}
+
+/* 2. Signature Top Accent Bar on the Stage Title Card */
+main > div > div:first-child {
+  position: relative;
+  overflow: hidden;
+}
+
+main > div > div:first-child::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6366f1, #ec4899, #f59e0b);
+}
+
+/* 3. Recessed Bar Canvas Arena with Crisp Baseline */
+[data-theme="light"] main .h-52,
+[data-theme="light"] main .h-60 {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  border-bottom: 2px solid #cbd5e1;
+  border-radius: 0.75rem;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+[data-theme="dark"] main .h-52,
+[data-theme="dark"] main .h-60 {
+  background: linear-gradient(180deg, rgba(6, 9, 17, 0.75) 0%, rgba(15, 23, 42, 0.6) 100%);
+  border: 1px solid rgba(51, 65, 85, 0.5);
+  border-bottom: 2px solid rgba(99, 102, 241, 0.35);
+  border-radius: 0.75rem;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+/* 4. Tinted Metric Pills (Comp & Writes) in Light Mode */
+[data-theme="light"] main span.text-amber-400 {
+  background-color: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #b45309 !important;
+}
+
+[data-theme="light"] main span.text-rose-400 {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #be123c !important;
+}
+
+/* 5. Elevated Gradient Play/Replay Primary Button */
+main button.bg-indigo-600 {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.32) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+main button.bg-indigo-600:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.42) !important;
+}
+
+/* =========================================================
+   BST Tree Node Contrast Fix in Light Mode
+   ========================================================= */
+/* Call Stack / Path nodes (currently pale amber-200 text on light background) */
+[data-theme="light"] main .text-amber-200 {
+  background-color: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #78350f !important;
+  font-weight: 800 !important;
+}
+
+/* Active indigo node (keep crisp white number) */
+[data-theme="light"] main .bg-indigo-500.text-white {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+/* Unvisited BST nodes */
+[data-theme="light"] main .rounded-full.bg-slate-900 {
+  background-color: #ffffff !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
