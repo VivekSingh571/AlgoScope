@@ -69,6 +69,7 @@ src/
 
 ## Local Setup
 
+```bash
 # 1. Clone the repository
 git clone https://github.com/VivekSingh571/AlgoScope.git
 cd AlgoScope
