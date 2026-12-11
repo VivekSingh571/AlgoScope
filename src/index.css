@@ -355,3 +355,22 @@ main button.bg-indigo-600:hover {
   border-color: #94a3b8 !important;
   color: #0f172a !important;
 }
+
+/* =========================================================
+   High-Contrast Toggle Button Fix in Light Mode
+   ========================================================= */
+[data-theme="light"] main button.text-sky-200,
+[data-theme="light"] main button.text-sky-300,
+[data-theme="light"] main button.text-cyan-200,
+[data-theme="light"] main button.text-cyan-300 {
+  background-color: #e0f2fe !important;
+  border-color: #38bdf8 !important;
+  color: #0369a1 !important;
+}
+
+[data-theme="light"] main button.text-sky-200 svg,
+[data-theme="light"] main button.text-sky-300 svg,
+[data-theme="light"] main button.text-cyan-200 svg,
+[data-theme="light"] main button.text-cyan-300 svg {
+  color: #0369a1 !important;
+}
